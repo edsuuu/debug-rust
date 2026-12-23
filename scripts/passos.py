@@ -12,18 +12,34 @@ import tempfile
 
 import gdb
 
+CALL_LINE = 23
 LAST_LINE = 35
 CLOSING_BRACE = 29
-VARIABLES = ("line", "parsed", "amount", "customer", "totals", "ana")
+VARIABLES = {
+    "parse_line": ("line", "fields", "amount", "customer"),
+    "group_by_customer": ("line", "parsed", "amount", "customer", "totals"),
+    "main": ("totals", "ana"),
+}
 
 
-def visible_variables(frame, line):
+def call_stack(frame):
+    stack = []
+    while frame:
+        name = frame.name().removeprefix("ex01_orders::")
+        stack.append({"funcao": name, "linha": frame.find_sal().line})
+        if name == "main":
+            return stack
+        frame = frame.older()
+
+
+def visible_variables(frame, function, line):
     # O GDB mostra lixo em variável que ainda não recebeu valor; só entra a declarada numa linha anterior.
+    # O argumento é a exceção: já chega com valor, mas só depois do prólogo, onde o step para.
     variables = {}
     block = frame.block()
     while block:
         for symbol in block:
-            if symbol.name in VARIABLES and symbol.line < line:
+            if symbol.name in VARIABLES[function] and (symbol.line < line or symbol.is_argument):
                 variables.setdefault(symbol.name, frame.read_var(symbol).format_string(max_elements=0))
         if block.function:
             break
@@ -38,15 +54,19 @@ def record():
         gdb.execute(f"run >{output.name}")
         while True:
             frame = gdb.selected_frame()
-            line = frame.find_sal().line
-            # Depois da 25 o GDB volta à 24 só para descartar o que o if criou: não é execução nova.
-            is_cleanup = line == CLOSING_BRACE or (stops and (stops[-1]["linha"], line) in ((25, 24), (line, line)))
+            stack = call_stack(frame)
+            line = stack[0]["linha"]
+            previous = stops[-1]["pilha"][0]["linha"] if stops else None
+            # Não é execução nova: a chave que fecha a função, a volta à 23 no meio da linha e a volta
+            # à 24 depois da 25, só para descartar o que o if criou.
+            is_cleanup = line in (CLOSING_BRACE, previous) or (previous, line) in ((18, CALL_LINE), (25, 24))
             if not is_cleanup:
-                stops.append({"linha": line, "variaveis": visible_variables(frame, line)})
+                variables = visible_variables(frame, stack[0]["funcao"], line)
+                stops.append({"pilha": stack, "variaveis": variables})
             if line >= LAST_LINE:
                 stops[-1]["saida"] = output.read().strip()
                 return stops
-            gdb.execute("next")
+            gdb.execute("step" if line == CALL_LINE and not is_cleanup else "next")
 
 
 recorded = record()

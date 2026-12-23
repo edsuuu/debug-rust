@@ -6,7 +6,7 @@
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-temp=$(mktemp -d "${TMPDIR:-/tmp}/debug-rust-XXXXXX")
+temp=$(mktemp -d "${TMPDIR:-/tmp}/stepinto-XXXXXX")
 temp=$(cd "$temp" && pwd -P)
 spaced="$temp/com espaco"
 base="$spaced/base"
@@ -236,7 +236,7 @@ no_process_was_debugged() {
 }
 
 no_leftover() {
-    [ -z "$(find "$1" -name 'debug-rust-*')" ]
+    [ -z "$(find "$1" -name 'stepinto-*')" ]
 }
 
 is_dead() {
@@ -504,10 +504,10 @@ ${page##*/}: $reference"
 case_site_debugger_matches_the_source() {
     local page source stops
     page=$(sed -nE 's/^<li data-linha="([0-9]+)".*<code[^>]*>(.*)<\/code><\/li>$/\1 \2/p' "$root/site/index.html" |
-        sed -E 's/<[^>]*>//g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g')
-    source=$(awk 'NR >= 20 && NR <= 35 { line = NR; sub(/^ +/, ""); print line " " $0 }' "$root/src/bin/ex01_orders.rs")
+        sed -E 's/<[^>]*>//g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' | sort -n)
+    source=$(awk 'NR >= 10 && NR <= 18 || NR >= 20 && NR <= 35 { line = NR; sub(/^ +/, ""); print line " " $0 }' "$root/src/bin/ex01_orders.rs")
     check "o código do depurador é o do ex01" test "$page" = "$source"
-    stops=$(grep -c '"linha"' "$root/site/passos.js")
+    stops=$(grep -c '"variaveis"' "$root/site/passos.js")
     check "a página anuncia os $stops passos gravados" grep -qF "Passo 1 de $stops." "$root/site/index.html"
     check "a gravação termina na saída do programa" grep -qF '"saida": "Total da Ana: 30"' "$root/site/passos.js"
 }

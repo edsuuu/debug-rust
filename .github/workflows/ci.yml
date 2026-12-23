@@ -45,21 +45,26 @@ jobs:
           name: saida-gdb
           path: ${{ runner.temp }}/saida.txt
 
-  # Não depende dos jobs acima: a página diz o que ficou sem testar.
-  pages:
+  # Não dependem dos jobs acima: a página diz o que ficou sem testar.
+  # Em dois jobs porque, logo depois do envio, a API do GitHub às vezes ainda não lista o artefato.
+  site:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  pages:
+    needs: site
+    runs-on: ubuntu-24.04
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.publicar.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
       - id: publicar
         uses: actions/deploy-pages@v5

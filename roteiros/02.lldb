@@ -1,0 +1,16 @@
+# modo: lanca
+b ex02_stock.rs:47
+breakpoint modify -c 'movement.id == 251' 1
+run
+v balance
+breakpoint disable 1
+b ex02_stock.rs:47
+breakpoint modify -c 'movement.quantity == 16' 2
+continue
+v movement
+continue
+v movement
+continue
+v movement
+watchpoint set variable balance
+continue

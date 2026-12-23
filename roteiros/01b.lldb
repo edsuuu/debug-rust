@@ -1,0 +1,5 @@
+# modo: lanca
+# sai: 1
+b ex01_orders.rs:33
+run
+p totals.len()

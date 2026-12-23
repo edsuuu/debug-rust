@@ -1,0 +1,9 @@
+Breakpoint 1, ex01_orders::group_by_customer (
+= "30;Ana"
+= Vec(size=2) = {"30", "Ana"}
+ex01_orders::parse_line (line="30;Ana") at src/bin/ex01_orders.rs:15
+= ex01_orders::Line::Order{amount: 30, customer: "Ana"}
+Breakpoint 2, ex01_orders::main () at src/bin/ex01_orders.rs:33
+["Ana"] = 30
+["Ana "] = 20
+ana = core::option::Option<u32>::Some(30)

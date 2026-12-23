@@ -1,0 +1,184 @@
+# debug-rust: validação
+
+Cada critério de `docs/objetivo.md` com o comando e o que saiu. Só conta como "passou" o que foi executado.
+
+Máquina: macOS 27.2 ARM64, Rust 1.100.0, `lldb-2103.0.34.407`, com o modo desenvolvedor desligado. Linux: Ubuntu 26.04 ARM64 na VM de `scripts/vm-linux.sh` (QEMU 11.2, `hvf`), GDB 17.1.
+
+Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#validação-do-produto-pronto-2026-12-23): 11 critérios passaram, 5 seguem sem prova completa (1, 5, 10, 11 e 14) e nenhum falhou. O que falta depende do modo desenvolvedor, do CodeLLDB, da publicação e de um leitor que não conheça o projeto. A v1 não está provada no LLDB da Apple nem no VS Code.
+
+| # | Critério | Resultado | Comando | Saída resumida | Data |
+|---|---|---|---|---|---|
+| 1 | `ambiente` confere a máquina | não testado por inteiro | `./confere.sh ambiente` | Linux: saiu 0, tudo OK. Mac, com o modo desligado: saiu 1, `FALTA  modo desenvolvedor: sudo DevToolsSecurity -enable`. A saída 0 no Mac só foi vista com `DevToolsSecurity` falso | 2026-12-23 |
+| 2 | os 5 compilam sem erro nem aviso | passou | `cargo build --locked`, em clone novo | saiu 0, nenhum aviso | 2026-12-23 |
+| 3 | cada exercício falha antes e passa depois | passou | `./confere.sh NN` antes e depois do conserto | 01 a 05: saiu 1 no original e 0 consertado. A 01 foi consertada à mão pela lição; 02 a 05, com `solucoes/NN.patch` | 2026-12-23 |
+| 4 | resposta certa e errada | passou | `./confere.sh NN resposta VALOR` | 01 a 05: certa saiu 0, `errada` saiu 1 | 2026-12-23 |
+| 5 | roteiros de LLDB | não executado no LLDB da Apple | `./confere.sh roteiro NN` | Mac: saiu 3, `NÃO EXECUTADO (modo desenvolvedor desligado)`. Fora do critério, as sequências 01 a 05 rodaram no LLDB 21.1.8 do Ubuntu; a 04 com o frame 5, porque a pilha do lock no Linux é outra | 2026-12-23 |
+| 6 | roteiros de GDB no Linux | passou | `./scripts/vm-linux.sh './confere.sh tudo'` | saiu 0, `01 ok` a `05 ok`; 04 e 05 repetidas três vezes, todas passaram | 2026-12-23 |
+| 7 | comandos da lição existem nos roteiros e o aviso bate | passou | `./confere.sh tudo`, `bash tests/confere_test.sh` | a parte estática passou nos 5; comando fora do roteiro, aviso sobrando e aviso faltando saem com 1 | 2026-12-23 |
+| 8 | `tudo` não altera a árvore | passou | `./confere.sh tudo` com árvore limpa, suja e com `kill -INT` no grupo | saiu 3, 3 e 130; `git status --porcelain`, `git diff` e `git stash list` iguais; nenhuma pasta temporária sobrando. A saída 0 só foi vista com debugger falso | 2026-12-23 |
+| 9 | nenhuma solução imprime | passou | `grep -E '^\+.*(println!\|dbg!)' solucoes/*.patch` | não devolveu nada | 2026-12-23 |
+| 10 | VS Code para no breakpoint | não executado | nenhum | CodeLLDB não instalado e modo desenvolvedor desligado; não existe `site/img/vscode-01.png`. Os prints do VS Code na página são só de editor e terminal, sem depuração pela interface | 2026-12-23 |
+| 11 | leitor que não viu o projeto termina a 01 | não executado | roteiro "Leitor zero", abaixo | quem percorreu já tinha lido o projeto, e a sessão de debugger não rodou | 2026-12-23 |
+| 12 | página completa, com 6 prints e 1 vídeo | passou | Chrome sem janela em `file://`, 375, 768 e 1440 px, claro e escuro | imagens, 1 vídeo e o depurador com 21 passos. Largura do documento igual à da janela, nenhum texto abaixo de 4,5:1, 0 animações com movimento reduzido, console vazio, primeira parada legível sem JavaScript. O vídeo e dois prints mostram o programa parado no GDB | 2026-12-23 |
+| 13 | arquivos de comunidade | passou | `test -s` em cada um | nenhum faltando; `docs/primeiras-tarefas.md` com 6 tarefas | 2026-12-23 |
+| 14 | CI nos dois sistemas | não executado | nenhum | nenhum workflow rodou. Sem `.lldb.esperado`, o job `lldb` sai com 3 e fica vermelho no primeiro push. O `gdb` tem os `.esperado`, mas eles foram gravados no GDB 17.1 ARM64 e o CI usa outra versão, em x86_64 | 2026-12-23 |
+| 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
+| 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
+
+## Validação do produto pronto (2026-12-23)
+
+Clone novo do commit `b5c99f6`, seguindo o README do começo, sem mexer no código. Quem validou leu este arquivo antes, então o critério 11 continua sem prova.
+
+| Passo | Comando | Obtido |
+|---|---|---|
+| Preparo no Mac | `./confere.sh ambiente` | saiu 1, `FALTA  modo desenvolvedor: sudo DevToolsSecurity -enable` |
+| Compilar | `cargo build --locked` | saiu 0 em 20 s, sem aviso |
+| Sintomas | os cinco programas | iguais aos das lições; 04 e 05 ainda parados depois de 4 s |
+| Conserto | `solucoes/NN.patch` e `./confere.sh NN` | 01 a 05: 1 antes, 0 depois. Consertados: `50`; diferenças 0; relatório até o fim; `Corrente: 80, poupança: 70`; `Total: 12` |
+| Respostas | `./confere.sh NN resposta VALOR` | 01 a 05: certa 0, `errada` 1 |
+| LLDB da Apple | `./confere.sh roteiro NN` | 01 a 05: saiu 3, `NÃO EXECUTADO (modo desenvolvedor desligado)` |
+| VM do zero | `./scripts/vm-linux.sh sobe`, com a imagem copiada de outra pasta deste Mac | na terceira tentativa, 89 s. As duas primeiras falharam pelo defeito D7 |
+| GDB 17.1 | `./scripts/vm-linux.sh './confere.sh ambiente; ./confere.sh tudo'` | 0 e 0, `01 ok` a `05 ok` |
+| Lição 01 digitada no GDB | a sequência da lição, uma linha por vez | mesma saída da lição, incluindo o `Value returned` errado do `finish`; gravada em `site/video/ex01.mp4` |
+| `tudo` no Mac | árvore limpa, suja (só `tudo 01`) e suja com SIGINT em todos os processos do grupo aos 4 s e aos 10 s | 3, 3, 130 e 130; árvore igual; nenhuma pasta temporária sobrando |
+| Testes | `bash tests/confere_test.sh`, `bash tests/vm_linux_test.sh` | 0 e 0 no Mac; o primeiro também 0 no Ubuntu |
+| Página | Chrome 159 sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem horizontal; 7 imagens carregam e o vídeo toca; Tab passa por tudo com foco visível; Enter leva o depurador do passo 1 ao 21; 0 animações com movimento reduzido; nenhum erro no console; sem JavaScript a primeira parada fica legível e os botões somem |
+| Valores do depurador da página | `scripts/passos.py` rodado de novo na VM | iguais aos de `site/passos.js`; só muda a ordem das chaves do `HashMap`, que é aleatória |
+
+### Mídia nova
+
+`site/video/ex01.mp4` (65 s), `site/img/01-fields.png` e `site/img/01-totals.png` mostram a lição 01 com o programa parado no GDB. Foram gravados como os da página (VS Code com perfil temporário, imagem da própria janela), com o terminal ligado por SSH à VM. É GDB no terminal: a depuração pela interface do VS Code continua sem execução.
+
+### Defeito aberto
+
+D7, só afeta quem mantém: `scripts/vm-linux.sh sobe` não se recupera depois de encontrar a porta 4100 ocupada por outro SSH.
+
+1. Num clone com a VM no ar, deixe a porta 4100 ocupada.
+2. Em outro clone, com a imagem em `.vm/`, rode `./scripts/vm-linux.sh sobe`. Ele sai 1, `o QEMU parou`, o que está certo.
+3. Pare a primeira VM e repita o `sobe` no segundo clone.
+
+Esperado: a VM sobe. Obtido: depois de 180 s, `a VM não respondeu por SSH em 180 s`, em toda tentativa. No passo 2 o `ssh` já tinha gravado em `.vm/known_hosts` a chave do outro servidor, e a VM certa passa a ser recusada. Reproduzido duas vezes. Contorno: `./scripts/vm-linux.sh para`, apagar `.vm/known_hosts` e repetir.
+
+## Correção da reprova final (2026-12-23)
+
+| Ponto | Antes | Agora |
+|---|---|---|
+| D1, caminho pessoal e nome do dono | 7 linhas em `docs/plano.md` e o nome em três arquivos | `git grep` não acha nada na versão atual, e `tests/confere_test.sh` confere o caminho. |
+| Sessões nunca executadas | nenhum `.esperado` | os oito roteiros de GDB têm `.esperado` e as lições mostram a saída real. LLDB da Apple e VS Code seguem sem execução |
+| D2 a D5, página | ilustração parada, bolinha nos títulos, sinal de obra, código cortado em 375 px | depurador passo a passo na primeira dobra, amarelo como cor principal, Martian Mono em WOFF2, código que quebra a linha em 375 px |
+| D6, design system publicado | `site/design-system.html` dizia "planejada" | está em `docs/design/`, sem estado de tarefa |
+
+Erros que só apareceram com o debugger de verdade, já corrigidos:
+
+- Lição 01, GDB: depois de um `next` o programa ainda estava na linha 33 e `ana` não existia. São dois.
+- Lição 02, LLDB: trocar a condição do breakpoint que já parou não teve efeito no LLDB 21.1.8, e o programa foi até o fim. A lição cria um breakpoint novo.
+- `tests/confere_test.sh`: o caso da linha que nunca executa apontava para a 11, que executa. A certa é a 12. E o caso sem `timeout` falhava no Ubuntu, onde o `cargo` mora ao lado dele.
+
+Testes: `bash tests/confere_test.sh` saiu 0 no Mac (2 casos não executados) e no Ubuntu com `ptrace_scope=1` (0 não executados com o LLDB instalado na VM; 1 na VM que o `sobe` prepara, que não tem LLDB). `bash tests/vm_linux_test.sh` saiu 0. `./confere.sh tudo` saiu 3 no Mac e 0 no Ubuntu.
+
+As seções abaixo são o registro das rodadas anteriores.
+
+## Teste do script
+
+`bash tests/confere_test.sh` saiu 0 em cerca de 1 minuto. Os sete casos do Foco de revisão do plano:
+
+- Modo desenvolvedor desligado: `ambiente` sai 1, `roteiro` e `tudo` saem 3, sem `01 ok` e sem roteiro nem processo no LLDB (falso).
+- `PATH` sem `timeout`: `roteiro`, `tudo` e a vigia funcionam.
+- `tudo` e a árvore de quem chama: suja, com arquivo quebrado no meio, e Ctrl-C depois de o patch ser aplicado.
+- Clone em caminho com espaço, chamado de outra pasta.
+- `ptrace_scope=1`: as duas saídas no `ambiente` e ao anexar, sem `sudo` (ramo do Linux simulado no Mac).
+- Linha que aparece sem o programa parar: saída real do LLDB sem processo, e debugger falso.
+- Lição 02 sem `317` nem `316`.
+
+Dois casos ficaram como "não executado" e o teste os anuncia: o breakpoint em linha que nunca executa com o programa rodando (modo desenvolvedor desligado) e o `ptrace_scope=1` de verdade (sem Linux).
+
+Para saber se o teste quebra quando a regra some, cada regra foi retirada numa cópia e o teste rodou de novo. Em todas ele saiu com falha:
+
+| Regra retirada | Casos que falharam |
+|---|---|
+| guarda do modo desenvolvedor (em todo o script, e só no `roteiro`) | 7 e 6 |
+| não depender de `timeout` | 4 |
+| `tudo` trabalhar na cópia | 6 |
+| apagar a pasta temporária | 2 |
+| matar o debugger, e matar o programa anexado, na interrupção | 1 cada |
+| entrar na pasta do script, e as aspas no caminho | 26 e 2 |
+| aviso de `ptrace_scope` ao anexar, e a saída sem `sudo` | 2 cada |
+| filtro do eco, linha `!`, código de saída do debugger | 4, 1 e 2 |
+| resposta no roteiro da 02 (317) e na lição (316) | 1 e 2 |
+| comando de lição fora do roteiro | 1 |
+| `src` quebrado na página | 1 |
+| aviso de bloco não executado, breakpoint em linha sem instrução | 2 e 1 |
+| vigia de 60 s | 1 |
+| `ok` só com a sessão rodada | 2 |
+
+## Leitor zero
+
+Clone limpo, seguindo só o `README.md` e a lição 01, sem abrir `solucoes/`. Não vale como o critério 11: quem seguiu foi o testador, que já tinha lido o projeto. Os tempos são só dos comandos; o tempo de leitura de uma pessoa não foi medido.
+
+1. `./confere.sh ambiente`: saiu 1 em 0,8 s, `FALTA  modo desenvolvedor`. A lição 00 explica o conserto, que pede senha de administrador. Não foi feito.
+2. `cargo run --bin ex01_orders`: `Total da Ana: 30`, 6,6 s com a primeira compilação.
+3. `rust-lldb` com os dois breakpoints da lição, sem `run`: resolveram nas linhas 23 e 33.
+4. Daqui em diante a sessão para: `run` abriria o pedido de senha. A lição avisa que o bloco não foi executado.
+5. `./confere.sh 01`: `01 ainda quebrado`.
+6. `./confere.sh 01 resposta 4`: certa. O 4 saiu da leitura de `dados/orders.csv`, não do debugger.
+7. `.trim()` no nome, em `parse_line`; `./confere.sh 01`: `01 corrigido`; o programa passou a imprimir `Total da Ana: 50`.
+
+Onde travou: na sessão de debugger (passo 4). O que confundia: o README, o README em inglês e a página diziam que as lições 02 a 06 não existiam. Corrigido nesta tarefa.
+
+## Validação final (2026-12-23)
+
+Clone novo em pasta temporária, com o README e as lições na mão. Quem validou não escreveu o projeto, mas leu estes documentos antes, então o critério 11 continua sem prova.
+
+| Passo | Comando | Obtido |
+|---|---|---|
+| Preparo | `./confere.sh ambiente` | saiu 1; `rustc`, `cargo` e `rust-lldb` OK, `FALTA  modo desenvolvedor` |
+| Compilar | `cargo build --locked` | saiu 0 em 7 s, sem aviso |
+| Sintomas | `cargo run --bin ex01_orders`, `ex02_stock`, `ex03_report` | `Total da Ana: 30`; diferenças 0, -32, -60 e -84; panic em `ex03_report.rs:24:26` |
+| Travados | `ex04_transfer` e `ex05_queue` | parados depois de 4 s, encerrados pelo PID |
+| Antes e depois do conserto | `./confere.sh NN` | 01 a 05: 1 antes, 0 depois |
+| Resposta | `./confere.sh NN resposta VALOR` | 01 a 05: certa 0, `errada` 1 |
+| Programas consertados | os cinco | `50`; diferenças 0; relatório até o fim; `Corrente: 80, poupança: 70`; `Total: 12` |
+| Sessão de debugger | `./confere.sh roteiro NN` | 01 a 05: saiu 3, `NÃO EXECUTADO (modo desenvolvedor desligado)` |
+| `tudo` | árvore limpa, suja (só `tudo 01`) e suja com Ctrl-C no grupo aos 12 s | 3, 3 e 130; árvore igual nas três; nenhuma pasta temporária nova |
+| Teste do script | `bash tests/confere_test.sh` | saiu 0, 2 casos não executados |
+| Teste da VM | `bash tests/vm_linux_test.sh` | saiu 0, com disco vazio, sem Linux |
+| VM com GDB | `./scripts/vm-linux.sh sobe` | saiu 2, imagem ausente |
+
+Os sete prints e o vídeo existem, são do VS Code e do terminal de verdade com os dados fictícios do exercício, e aparecem em `site/index.html`. Não foram regravados. Falta a mídia do debugger parado, que só sai com o modo desenvolvedor ligado. As telas em `docs/evidencias/design/` continuam valendo: a página não mudou.
+
+Os defeitos D1 a D6 foram reproduzidos nessa rodada e corrigidos depois.
+
+## O que depende do dono
+
+- `sudo DevToolsSecurity -enable`: libera os critérios 1, 5 e, com as extensões, o 10. Confere também o número do frame da lição 04.
+- Autorizar o download do CodeLLDB e do rust-analyzer: 10.
+- Publicar o repositório: 14.
+
+## QA final (T8)
+
+Clone novo, seguindo o README e as lições 00 a 06. O código só foi aberto depois de os programas rodarem.
+
+| Passo | Resultado | Evidência |
+|---|---|---|
+| Sintomas das lições 01 a 05 | passou | saída igual à da lição; 04 e 05 seguiam paradas depois de 4 s e foram encerradas |
+| Pergunta e conferência das cinco | passou | resposta certa saiu 0, `errada` saiu 1 |
+| Comandos de LLDB das lições, com o programa rodando | não testado | modo desenvolvedor desligado |
+| Comandos de GDB | não testado | sem Linux; `./scripts/vm-linux.sh sobe` saiu 2 |
+| Lição 06 na tela do VS Code | não testado | sem CodeLLDB |
+| `bash tests/confere_test.sh` | passou | saiu 0, 2 casos anunciados como não executados |
+| `bash tests/vm_linux_test.sh` | passou | saiu 0, sem QEMU nem porta sobrando |
+
+### Como os prints e o vídeo foram feitos
+
+VS Code 1.146 aberto pela própria tarefa, com perfil e HOME em pasta temporária, dentro de `vez tela 1`. A imagem vem da própria janela, pela porta de depuração do Chromium (`Page.captureScreenshot` e `Page.startScreencast`), porque o processo não tem permissão de Gravação de Tela. Os comandos foram digitados por script no terminal integrado. Nenhum `run` foi dado no LLDB. Os prints de terminal foram recortados para tirar a área vazia.
+
+### Defeitos achados naquela rodada, corrigidos em 2026-12-23
+
+| # | Passos | Esperado | Obtido |
+|---|---|---|---|
+| D1 | `git grep -ni '/user[s]/' -- docs` | nada: a regra comum proíbe caminho da pasta pessoal | 7 linhas em `docs/plano.md`, também no histórico. O nome do dono está em `docs/plano.md`, `docs/decisoes.md` e `docs/notas/T2.md` |
+| D2 | abrir `site/index.html` | sem bolinha ao lado de título (pedido do dono) | ponto vermelho no `h1` e em todo `h2` (`.marcado::before` em `site/estilo.css`) |
+| D3 | ler a página | a página não mostra obra | "Em construção", "escrita, não executada" e "no repositório" |
+| D4 | abrir a primeira dobra | depurador de brinquedo que avança linha a linha com dados reais, e fonte de título em WOFF2 | ilustração de código e fonte do sistema; não há WOFF2 no repositório |
+| D5 | abrir em 375 px | nenhum texto cortado | o trecho de código do topo corta as linhas e só mostra o resto rolando a caixa |
+| D6 | `grep -c planejada site/design-system.html` | 0, porque as lições existem | 10, num arquivo que é publicado com o site |

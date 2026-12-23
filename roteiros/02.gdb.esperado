@@ -1,0 +1,7 @@
+Breakpoint 1, ex02_stock::balances (
+= 1298
+kind: ex02_stock::Kind::In, quantity: 16}
+kind: ex02_stock::Kind::Out, quantity: 16}
+kind: ex02_stock::Kind::Refund, quantity: 16}
+Old value = 1666
+New value = 1650

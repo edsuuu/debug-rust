@@ -1,0 +1,23 @@
+diff --git a/src/bin/ex03_report.rs b/src/bin/ex03_report.rs
+index 15aff74..815a7dc 100644
+--- a/src/bin/ex03_report.rs
++++ b/src/bin/ex03_report.rs
+@@ -20,12 +20,15 @@ fn sections() -> Vec<Section> {
+     .collect()
+ }
+ 
+-fn peak(values: &[u32]) -> u32 {
+-    *values.iter().max().unwrap()
++fn peak(values: &[u32]) -> Option<u32> {
++    values.iter().max().copied()
+ }
+ 
+ fn render(section: &Section) -> String {
+-    format!("{}: pico {}", section.name, peak(&section.values))
++    match peak(&section.values) {
++        Some(peak) => format!("{}: pico {peak}", section.name),
++        None => format!("{}: sem dados", section.name),
++    }
+ }
+ 
+ fn build(sections: &[Section]) -> String {

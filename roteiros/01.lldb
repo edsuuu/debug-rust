@@ -1,0 +1,19 @@
+# modo: lanca
+b ex01_orders.rs:23
+run
+v line
+step
+next
+next
+v fields
+bt
+finish
+next
+v parsed
+breakpoint disable 1
+b ex01_orders.rs:33
+continue
+v totals
+next
+v ana
+continue

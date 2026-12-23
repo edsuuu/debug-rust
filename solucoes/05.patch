@@ -1,0 +1,12 @@
+diff --git a/src/bin/ex05_queue.rs b/src/bin/ex05_queue.rs
+index e5a879a..dcdbfc9 100644
+--- a/src/bin/ex05_queue.rs
++++ b/src/bin/ex05_queue.rs
+@@ -32,6 +32,7 @@ async fn run() -> u32 {
+         .send(double(3).await)
+         .await
+         .expect("o consumidor fechou o canal");
++    drop(spare);
+     consumer(rx).await
+ }
+ 

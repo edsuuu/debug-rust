@@ -1,0 +1,15 @@
+diff --git a/src/bin/ex02_stock.rs b/src/bin/ex02_stock.rs
+index c66efff..83acf9a 100644
+--- a/src/bin/ex02_stock.rs
++++ b/src/bin/ex02_stock.rs
+@@ -35,8 +35,8 @@ fn movements() -> Vec<Movement> {
+ fn signed_quantity(movement: Movement) -> i64 {
+     let quantity = i64::from(movement.quantity);
+     match movement.kind {
+-        Kind::In => quantity,
+-        _ => -quantity,
++        Kind::In | Kind::Refund => quantity,
++        Kind::Out => -quantity,
+     }
+ }
+ 

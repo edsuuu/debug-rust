@@ -1,0 +1,4 @@
+Breakpoint 1, ex05_queue::consumer::
+at src/bin/ex05_queue.rs:16
+ex05_queue::run::
+tx_count: 

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debug-rust: ache bug em Rust com debugger</title>
+<meta name="description" content="Tutorial de depuração em Rust com programas quebrados de propósito, em LLDB, GDB e VS Code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230f1115' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f5d90a' d='M4 3l9 5-9 5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<script src="passos.js" defer></script>
+<script src="depurador.js" defer></script>
+</head>
+<body>
+<a class="pula" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo faixa">
+<span class="marca">debug-rust</span>
+<nav aria-label="Seções">
+<ul>
+<li><a href="#licoes">Lições</a></li>
+<li><a href="#gravado">Vídeo</a></li>
+<li><a href="#cola">Cola</a></li>
+<li><a href="#comecar">Começar</a></li>
+<li><a href="https://github.com/edsuuu/debug-rust">GitHub</a></li>
+</ul>
+</nav>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="abertura faixa">
+<h1>Ache o bug em Rust sem espalhar println!</h1>
+<p>Cinco programas quebrados de propósito, para quem já escreve Rust e nunca se acertou com o debugger. Este é o primeiro: a Ana comprou 30 e depois 20, e o programa diz que o total dela é 30. Avance e descubra por quê.</p>
+<section class="depurador" data-theme="dark" aria-label="Depurador do exercício 01">
+<div class="depurador-topo"><code>src/bin/ex01_orders.rs</code><p id="situacao" role="status">Parado na linha 23. Passo 1 de 21.</p></div>
+<ol class="linhas">
+<li data-linha="20"><span class="numero">20</span><code><b>fn</b> group_by_customer(csv: &amp;str) -&gt; HashMap&lt;String, u32&gt; {</code></li>
+<li data-linha="21"><span class="numero">21</span><code style="--recuo: 1"><b>let</b> <b>mut</b> totals = HashMap::new();</code></li>
+<li data-linha="22"><span class="numero">22</span><code style="--recuo: 1"><b>for</b> line <b>in</b> csv.lines().skip(1) {</code></li>
+<li data-linha="23" class="breakpoint atual" aria-current="step"><span class="numero">23</span><code style="--recuo: 2"><b>let</b> parsed = parse_line(line);</code></li>
+<li data-linha="24"><span class="numero">24</span><code style="--recuo: 2"><b>if</b> <b>let</b> Line::Order { amount, customer } = parsed {</code></li>
+<li data-linha="25"><span class="numero">25</span><code style="--recuo: 3">*totals.entry(customer).or_insert(0) += amount;</code></li>
+<li data-linha="26"><span class="numero">26</span><code style="--recuo: 2">}</code></li>
+<li data-linha="27"><span class="numero">27</span><code style="--recuo: 1">}</code></li>
+<li data-linha="28"><span class="numero">28</span><code style="--recuo: 1">totals</code></li>
+<li data-linha="29"><span class="numero">29</span><code>}</code></li>
+<li data-linha="30"><span class="numero">30</span><code></code></li>
+<li data-linha="31"><span class="numero">31</span><code><b>fn</b> main() {</code></li>
+<li data-linha="32"><span class="numero">32</span><code style="--recuo: 1"><b>let</b> totals = group_by_customer(ORDERS);</code></li>
+<li data-linha="33" class="breakpoint"><span class="numero">33</span><code style="--recuo: 1"><b>let</b> ana = totals.get("Ana").copied();</code></li>
+<li data-linha="34"><span class="numero">34</span><code style="--recuo: 1">println!("Total da Ana: {}", ana.unwrap_or(0));</code></li>
+<li data-linha="35"><span class="numero">35</span><code>}</code></li>
+</ol>
+<div class="valores">
+<dl>
+<div><dt>line</dt><dd data-variavel="line">"30;Ana"</dd></div>
+<div class="duas"><dt>parsed</dt><dd data-variavel="parsed" class="ausente">não existe nesta linha</dd></div>
+<div><dt>amount</dt><dd data-variavel="amount" class="ausente">não existe nesta linha</dd></div>
+<div><dt>customer</dt><dd data-variavel="customer" class="ausente">não existe nesta linha</dd></div>
+<div class="quatro"><dt>totals</dt><dd data-variavel="totals">HashMap(size=0)</dd></div>
+<div><dt>ana</dt><dd data-variavel="ana" class="ausente">não existe nesta linha</dd></div>
+</dl>
+<p class="saida">Saída do programa<samp id="saida">nada ainda</samp></p>
+</div>
+<div class="controles" hidden>
+<button class="botao" type="button" id="proxima">Próxima linha</button>
+<button class="botao botao-linha" type="button" id="continuar">Até o breakpoint</button>
+<button class="botao botao-linha" type="button" id="voltar">Voltar</button>
+</div>
+</section>
+<p class="nota">Valores gravados no GDB 17.1 com o programa rodando. A linha amarela ainda não executou.</p>
+</div>
+<section class="secao faixa" id="licoes" aria-labelledby="t-licoes">
+<h2 id="t-licoes">Sete lições, cinco jeitos de falhar</h2>
+<p>Cada lição parte do que o programa imprime. Você para a execução, olha os valores, responde uma pergunta, conserta e confere. São arquivos Markdown: leia de um lado e digite no terminal do outro.</p>
+<ol class="licoes">
+<li><span class="licao-numero">00</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/00-preparo.md">Preparo da máquina</a><samp>./confere.sh ambiente</samp><p>Diz o que falta instalar ou ligar no macOS e no Linux.</p></li>
+<li><span class="licao-numero">01</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/01-valor-errado.md">Valor errado</a><samp>Total da Ana: 30</samp><p>O certo é 50. Breakpoint, passo a passo e leitura de String, Vec, HashMap, Option e enum.</p></li>
+<li><span class="licao-numero">02</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/02-no-meio-do-laco.md">Valor errado no meio do laço</a><samp>Conferência 500: saldo 2606, livro 2638, diferença -32</samp><p>Um movimento errado entre mil. Breakpoint com condição, contagem e watchpoint.</p></li>
+<li><span class="licao-numero">03</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/03-panic.md">Panic</a><samp>called `Option::unwrap()` on a `None` value</samp><p>A mensagem diz a linha, não a seção. Parar no panic, ler a pilha e subir de frame.</p></li>
+<li><span class="licao-numero">04</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/04-travado.md">Programa travado</a><samp>Processo 12539: duas transferências em andamento</samp><p>E não sai mais nada. Anexar ao processo vivo e ler a pilha de todas as threads.</p></li>
+<li><span class="licao-numero">05</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/05-async.md">Async que não termina</a><samp>Processo 12881: somando os pedidos</samp><p>O total nunca aparece. O que o debugger mostra e o que não mostra de uma task.</p></li>
+<li><span class="licao-numero">06</span><a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/06-vscode.md">No VS Code</a><samp>F5  F9  F10  F11</samp><p>As lições 01, 03 e 04 pela interface, com o CodeLLDB.</p></li>
+</ol>
+</section>
+<section class="secao faixa" id="gravado" aria-labelledby="t-gravado">
+<h2 id="t-gravado">Do sintoma ao conserto</h2>
+<div class="gravacao">
+<video controls preload="metadata" width="1100" height="900" poster="img/01-totals.png" aria-describedby="d-video"><source src="video/ex01.mp4" type="video/mp4"></video>
+<div id="d-video">
+<p>A sessão da lição 01 no GDB, em 65 segundos e sem áudio:</p>
+<ol>
+<li>o programa para na linha 23;</li>
+<li><code>step</code> entra em <code>parse_line</code> e <code>print fields</code> mostra os campos;</li>
+<li><code>finish</code> volta para o laço;</li>
+<li><code>print totals</code> mostra a Ana duas vezes: com espaço no fim, 20; sem espaço, 30;</li>
+<li>o programa termina com o total errado.</li>
+</ol>
+</div>
+</div>
+<div class="galeria">
+<figure><a href="img/01-sintoma.png"><img src="img/01-sintoma.png" width="1100" height="720" loading="lazy" alt="VS Code com ex01_orders.rs aberto e o terminal mostrando Total da Ana: 30"></a><figcaption>Exercício 01: o certo é 50.</figcaption></figure>
+<div class="pilha">
+<figure><a href="img/02-sintoma.png"><img src="img/02-sintoma.png" width="720" height="150" loading="lazy" alt="Terminal com as quatro conferências de estoque, três delas com diferença"></a><figcaption>Exercício 02: o saldo se afasta do livro.</figcaption></figure>
+<figure><a href="img/03-panic.png"><img src="img/03-panic.png" width="720" height="172" loading="lazy" alt="Terminal com o panic de Option::unwrap em ex03_report.rs linha 24"></a><figcaption>Exercício 03: o panic diz a linha, não a seção.</figcaption></figure>
+<figure><a href="img/04-travado.png"><img src="img/04-travado.png" width="720" height="112" loading="lazy" alt="Terminal parado depois de Processo: duas transferências em andamento"></a><figcaption>Exercício 04: trava sem erro.</figcaption></figure>
+</div>
+<figure><a href="img/01-fields.png"><img src="img/01-fields.png" width="1100" height="900" loading="lazy" alt="GDB parado na linha 15 de ex01_orders.rs, com print fields mostrando 30 e Ana"></a><figcaption>Parado dentro de <code>parse_line</code>, lendo os campos.</figcaption></figure>
+<figure><a href="img/01-totals.png"><img src="img/01-totals.png" width="1100" height="900" loading="lazy" alt="GDB parado na linha 33, com print totals mostrando as chaves Ana com espaço e Ana sem espaço"></a><figcaption>A Ana aparece duas vezes no mapa: uma chave tem espaço no fim.</figcaption></figure>
+<figure><a href="img/01-conserto.png"><img src="img/01-conserto.png" width="1100" height="720" loading="lazy" alt="Editor com .trim() acrescentado na linha 16 e o terminal mostrando 01 resposta certa"></a><figcaption>Resposta conferida e conserto na linha 16.</figcaption></figure>
+<figure><a href="img/01-corrigido.png"><img src="img/01-corrigido.png" width="1100" height="720" loading="lazy" alt="Terminal com o teste passando, 01 corrigido e Total da Ana: 50"></a><figcaption>O teste passa e o total vira 50.</figcaption></figure>
+</div>
+</section>
+<section class="secao faixa" id="cola" aria-labelledby="t-cola">
+<h2 id="t-cola">Cola: LLDB, GDB e VS Code</h2>
+<table class="empilha">
+<caption>Os comandos das lições, lado a lado. O que já foi testado em cada um está nos <a href="https://github.com/edsuuu/debug-rust#limites-conhecidos">limites conhecidos</a>.</caption>
+<thead><tr><th scope="col">Ação</th><th scope="col">LLDB</th><th scope="col">GDB</th><th scope="col">VS Code</th></tr></thead>
+<tbody>
+<tr><th scope="row">Parar numa linha</th><td data-rotulo="LLDB"><code>b arquivo.rs:23</code></td><td data-rotulo="GDB"><code>break arquivo.rs:23</code></td><td data-rotulo="VS Code"><code>F9</code></td></tr>
+<tr><th scope="row">Iniciar e continuar</th><td data-rotulo="LLDB"><code>run</code>, <code>continue</code></td><td data-rotulo="GDB"><code>run</code>, <code>continue</code></td><td data-rotulo="VS Code"><code>F5</code></td></tr>
+<tr><th scope="row">Andar sem entrar</th><td data-rotulo="LLDB"><code>next</code></td><td data-rotulo="GDB"><code>next</code></td><td data-rotulo="VS Code"><code>F10</code></td></tr>
+<tr><th scope="row">Entrar na função</th><td data-rotulo="LLDB"><code>step</code></td><td data-rotulo="GDB"><code>step</code></td><td data-rotulo="VS Code"><code>F11</code></td></tr>
+<tr><th scope="row">Sair da função</th><td data-rotulo="LLDB"><code>finish</code></td><td data-rotulo="GDB"><code>finish</code></td><td data-rotulo="VS Code"><code>Shift+F11</code></td></tr>
+<tr><th scope="row">Ver um valor</th><td data-rotulo="LLDB"><code>v nome</code></td><td data-rotulo="GDB"><code>print nome</code></td><td data-rotulo="VS Code">painel Variables</td></tr>
+<tr><th scope="row">Pilha de chamadas</th><td data-rotulo="LLDB"><code>bt</code></td><td data-rotulo="GDB"><code>backtrace</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
+<tr><th scope="row">Condicional</th><td data-rotulo="LLDB"><code>breakpoint modify -c 'id == 251' 1</code></td><td data-rotulo="GDB"><code>condition 1 id == 251</code></td><td data-rotulo="VS Code">Edit Breakpoint</td></tr>
+<tr><th scope="row">Vigiar uma variável</th><td data-rotulo="LLDB"><code>watchpoint set variable saldo</code></td><td data-rotulo="GDB"><code>watch saldo</code></td><td data-rotulo="VS Code">Break on Value Change</td></tr>
+<tr><th scope="row">Parar no panic</th><td data-rotulo="LLDB"><code>breakpoint set --name rust_panic</code></td><td data-rotulo="GDB"><code>break std::panicking::rust_panic</code></td><td data-rotulo="VS Code">Add Function Breakpoint: <code>rust_panic</code></td></tr>
+<tr><th scope="row">Todas as threads</th><td data-rotulo="LLDB"><code>thread backtrace all</code></td><td data-rotulo="GDB"><code>thread apply all bt</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
+<tr><th scope="row">Anexar</th><td data-rotulo="LLDB"><code>rust-lldb -p PID</code></td><td data-rotulo="GDB"><code>rust-gdb -p PID</code></td><td data-rotulo="VS Code">configuração de attach</td></tr>
+</tbody>
+</table>
+</section>
+<section class="comecar" id="comecar" aria-labelledby="t-comecar">
+<div class="faixa">
+<div>
+<h2 id="t-comecar">Comece pelo exercício 01</h2>
+<p>Você precisa do Rust instalado pelo <a href="https://rustup.rs">rustup</a> e do LLDB no macOS ou do GDB no Linux.</p>
+<p>Conserte o que aparecer como <code>FALTA</code> e abra a <a href="https://github.com/edsuuu/debug-rust/blob/main/licoes/01-valor-errado.md">lição 01</a>.</p>
+</div>
+<pre class="terminal" data-theme="dark" tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/debug-rust
+cd debug-rust
+./confere.sh ambiente</code></pre>
+</div>
+</section>
+</main>
+<footer class="rodape faixa">
+<p>Licença MIT. <a href="https://github.com/edsuuu/debug-rust/blob/main/CONTRIBUTING.md">Como contribuir</a> · <a href="https://github.com/edsuuu/debug-rust">Código no GitHub</a> · Fonte do título: <a href="fontes/OFL.txt">Martian Mono, SIL OFL</a></p>
+</footer>
+</body>
+</html>

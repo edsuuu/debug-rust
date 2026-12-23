@@ -1,0 +1,74 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ex01_orders",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=ex01_orders"
+                ]
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "ex02_stock",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=ex02_stock"
+                ]
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "ex03_report",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=ex03_report"
+                ]
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "ex04_transfer",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=ex04_transfer"
+                ]
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "ex05_queue",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=ex05_queue"
+                ]
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Anexar a processo",
+            "type": "lldb",
+            "request": "attach",
+            "pid": "${command:pickMyProcess}",
+            "sourceLanguages": [
+                "rust"
+            ]
+        }
+    ]
+}

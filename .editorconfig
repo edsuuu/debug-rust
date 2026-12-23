@@ -1,0 +1,14 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# O espaço no fim de uma linha é o bug do exercício 01.
+[dados/*.csv]
+trim_trailing_whitespace = false
+
+[*.{patch,esperado}]
+trim_trailing_whitespace = false

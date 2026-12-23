@@ -1,0 +1,10 @@
+# modo: lanca
+b ex05_queue.rs:16
+run
+bt
+v value total
+continue
+v value total
+continue
+v value total
+v rx.chan.inner

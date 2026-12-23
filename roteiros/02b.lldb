@@ -1,0 +1,8 @@
+# modo: lanca
+b ex02_stock.rs:47
+breakpoint modify --ignore-count 250 1
+run
+v movement balance
+breakpoint command add -o 'v movement balance' 1
+breakpoint modify --auto-continue true 1
+continue

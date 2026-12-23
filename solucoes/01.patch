@@ -1,0 +1,13 @@
+diff --git a/src/bin/ex01_orders.rs b/src/bin/ex01_orders.rs
+index f3e7b41..eead6c3 100644
+--- a/src/bin/ex01_orders.rs
++++ b/src/bin/ex01_orders.rs
+@@ -13,7 +13,7 @@ fn parse_line(line: &str) -> Line {
+     }
+     let fields: Vec<&str> = line.split(';').collect();
+     let amount = fields[0].parse().expect("valor do pedido não é inteiro");
+-    let customer = fields[1].to_string();
++    let customer = fields[1].trim().to_string();
+     Line::Order { amount, customer }
+ }
+ 

@@ -1,0 +1,6 @@
+# modo: lanca
+breakpoint set --name rust_panic
+run
+bt
+frame select 10
+v *section

@@ -1,0 +1,4 @@
+Breakpoint 1, std::panicking::rust_panic ()
+ex03_report::peak (values=&[u32](size=0)) at src/bin/ex03_report.rs:24
+ex03_report::render (section=
+name: "Devolucoes", values: Vec(size=0)}

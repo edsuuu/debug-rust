@@ -1,0 +1,10 @@
+# modo: anexa
+thread backtrace all
+thread select 2
+frame select 6
+v *from
+v *to
+thread select 3
+frame select 6
+v *from
+v *to

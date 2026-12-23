@@ -1,0 +1,4 @@
+* text=auto eol=lf
+dados/*.csv -text whitespace=-blank-at-eol
+*.esperado -text whitespace=-blank-at-eol
+*.patch -text whitespace=-blank-at-eol

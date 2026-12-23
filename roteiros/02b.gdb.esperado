@@ -1,0 +1,4 @@
+Breakpoint 1, ex02_stock::balances (
+{id: 251, kind: ex02_stock::Kind::In, quantity: 14}
+= 1298
+{id: 1000, kind:

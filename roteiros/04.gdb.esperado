@@ -1,0 +1,6 @@
+"ida"
+"volta"
+ex04_transfer::transfer (from=
+at src/bin/ex04_transfer.rs:8
+data: core::cell::UnsafeCell<i64> {value: 100}
+data: core::cell::UnsafeCell<i64> {value: 50}

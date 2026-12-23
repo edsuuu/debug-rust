@@ -1,0 +1,25 @@
+diff --git a/src/bin/ex04_transfer.rs b/src/bin/ex04_transfer.rs
+index ccae7c8..b7dd4eb 100644
+--- a/src/bin/ex04_transfer.rs
++++ b/src/bin/ex04_transfer.rs
+@@ -2,10 +2,18 @@ use std::sync::Mutex;
+ use std::thread;
+ use std::time::Duration;
+ 
++/// Trava sempre primeiro a conta de menor endereço, para as duas threads pedirem os locks na mesma ordem.
+ fn transfer(from: &Mutex<i64>, to: &Mutex<i64>, amount: i64) {
+-    let mut source = from.lock().expect("conta de origem envenenada");
++    let from_first = std::ptr::from_ref(from) < std::ptr::from_ref(to);
++    let (first, second) = if from_first { (from, to) } else { (to, from) };
++    let first = first.lock().expect("primeira conta envenenada");
+     thread::sleep(Duration::from_millis(100));
+-    let mut target = to.lock().expect("conta de destino envenenada");
++    let second = second.lock().expect("segunda conta envenenada");
++    let (mut source, mut target) = if from_first {
++        (first, second)
++    } else {
++        (second, first)
++    };
+     *source -= amount;
+     *target += amount;
+ }

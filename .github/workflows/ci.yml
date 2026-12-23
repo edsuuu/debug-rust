@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lldb:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Conferir o tutorial com LLDB
+        shell: bash
+        run: |
+          ./confere.sh ambiente 2>&1 | tee saida.txt
+          ./confere.sh tudo 2>&1 | tee -a saida.txt
+      # Sessão que ainda não tem .esperado sai com 3 e imprime a saída inteira; é daqui que se copia.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: saida-lldb
+          path: saida.txt
+
+  gdb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar o GDB e liberar o anexar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdb
+          sudo sysctl -w kernel.yama.ptrace_scope=0
+      - name: Conferir o tutorial com GDB
+        shell: bash
+        run: |
+          ./confere.sh ambiente 2>&1 | tee saida.txt
+          ./confere.sh tudo 2>&1 | tee -a saida.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: saida-gdb
+          path: saida.txt
+
+  # Não depende dos jobs acima: a página diz o que ficou sem testar.
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publicar
+        uses: actions/deploy-pages@v5

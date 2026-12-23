@@ -15,6 +15,8 @@ Na [página do projeto](https://edsuuu.github.io/stepinto/) dá para avançar o 
 ## Como começar
 
 ```
+git clone https://github.com/edsuuu/stepinto
+cd stepinto
 ./confere.sh ambiente
 ```
 
@@ -50,7 +52,7 @@ O gabarito de cada exercício está em `solucoes/`.
 | 2 | uso errado ou ferramenta ausente |
 | 3 | nada falhou, mas alguma sessão de debugger não rodou |
 
-O teste do próprio script é `bash tests/confere_test.sh`. Ele roda no macOS e no Linux.
+O teste do próprio script é `bash tests/confere_test.sh`. Ele roda no macOS e no Linux. O da página é `node tests/pagina_test.mjs`, com o Chrome sem janela: a linha amarela precisa ficar sempre à vista e o contraste, acima de 4,5:1.
 
 No Mac, `scripts/vm-linux.sh` sobe uma VM Ubuntu 26.04 no QEMU para rodar o GDB. A imagem é baixada à mão: o primeiro `./scripts/vm-linux.sh sobe` mostra o comando.
 

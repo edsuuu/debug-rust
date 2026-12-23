@@ -35,7 +35,7 @@
 <p>Pare na linha e olhe o valor, com <a href="#botoes">um link</a> e <code>v totals</code>.</p></section>
 <section class="secao faixa" id="botoes"><h2>Botões</h2><p>Passe o mouse e use Tab para ver os outros estados. Sem ação, o botão usa <code>aria-disabled</code> e continua recebendo foco.</p>
 <div class="fileira"><button class="botao" type="button">Principal</button><button class="botao botao-linha" type="button">Secundário</button><button class="botao botao-linha" type="button" aria-disabled="true">Sem ação</button></div></section>
-<section class="secao faixa"><h2>Depurador</h2><p><code>step</code> na linha 23 abre <code>parse_line</code> dentro da linha que a chamou, em 280 ms; <code>finish</code> fecha. A faixa desliza da linha anterior para a nova em 240 ms. O valor que mudou pisca e fica amarelo até o próximo passo. Com movimento reduzido, só troca.</p>
+<section class="secao faixa"><h2>Depurador</h2><p><code>step</code> na linha 23 abre <code>parse_line</code> dentro da linha que a chamou, em 280 ms; <code>finish</code> fecha. A faixa desliza da linha anterior para a nova em 240 ms. O valor que mudou pisca e fica amarelo até o próximo passo. Com movimento reduzido, só troca. Se a linha nova está fora da tela, a página rola só até ela aparecer, depois que <code>parse_line</code> termina de abrir. Os botões ficam presos: em cima acima de 900 px, embaixo no resto.</p>
 <section class="depurador" data-theme="dark" aria-label="Depurador do exercício 01">
 <div class="depurador-topo"><code>src/bin/ex01_orders.rs</code><p id="situacao" role="status">Parado na linha 23. Passo 1 de 54.</p></div>
 <ol class="linhas">

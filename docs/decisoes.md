@@ -62,6 +62,7 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-23 | O projeto trocou de nome a pedido do dono e passou a ser `stepinto`, sempre em minúsculas, inclusive como título. Pacote, pastas temporárias, nome da VM, links, selo e documentos mudaram juntos. Os nomes dos exercícios (`exNN_*`) não dependiam do nome e ficaram. |
 | 2026-12-23 | A ideia da página é entrar na função: `parse_line` abre dentro da linha 23, que a chamou, e fecha no `finish`. Assinatura (`into` um degrau abaixo, na linha amarela) e símbolo (a seta) saem do mesmo comando. O depurador ganhou `step`, `finish` e pilha de chamadas, com 54 passos gravados no GDB. |
 | 2026-12-23 | Os prints e o vídeo saem de `scripts/midia.mjs`, no Chrome sem janela: a sessão roda num pseudoterminal de verdade e aparece embaixo do código, com as cores da página. A faixa amarela segue a linha que o GDB mostra. Antes saíam de uma janela do VS Code, que para de desenhar com a tela bloqueada e perdia texto quando o foco mudava. |
+| 2026-12-23 | O depurador da página rola até a linha atual, só o necessário, e a barra de botões fica presa também acima de 900 px. Sem prender a barra, em janela baixa (1280x720) a rolagem tiraria os botões da tela. `tests/pagina_test.mjs` cobra os dois; não entrou no CI, que só confere o tutorial. |
 
 ## Revisão do plano (2026-12-22)
 

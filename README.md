@@ -60,7 +60,7 @@ No Mac, `scripts/vm-linux.sh` sobe uma VM Ubuntu 26.04 no QEMU para rodar o GDB.
 ./scripts/vm-linux.sh para
 ```
 
-A imagem tem 886 MB. O teste do script é `bash tests/vm_linux_test.sh`. O depurador da página usa valores gravados nessa VM por `scripts/passos.py`; o cabeçalho dele diz como gravar de novo.
+A imagem tem 886 MB. O teste do script é `bash tests/vm_linux_test.sh`. O depurador da página usa valores gravados nessa VM por `scripts/passos.py`; o cabeçalho dele diz como gravar de novo. Com a VM no ar, `node scripts/midia.mjs` regrava os prints e o vídeo; precisa do Chrome e do ffmpeg.
 
 ## Limites conhecidos
 

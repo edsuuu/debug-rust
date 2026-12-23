@@ -59,6 +59,9 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-23 | Lição 02, GDB: `watch -l balance`, não `watch balance`. Em x86_64 o GDB 15 e o 17 descartam o watchpoint de variável local gravada depois do epílogo no código compilado. `set can-use-hw-watchpoints 0` foi rejeitado: resolve em x86_64 e quebra em ARM64. A prova está em `docs/validacao.md`. |
 | 2026-12-23 | Lição 05, LLDB: o roteiro pede só o `tx_count`, pelo ponteiro do `Arc`. `v rx.chan.inner` funciona, mas antes imprime cerca de 4 mil linhas de `RecursionError` do formatador do Rust. |
 | 2026-12-23 | Os `.lldb.esperado` saíram da execução no CI, porque o Mac do projeto está com o modo desenvolvedor desligado. |
+| 2026-12-23 | O projeto trocou de nome a pedido do dono e passou a ser `stepinto`, sempre em minúsculas, inclusive como título. Pacote, pastas temporárias, nome da VM, links, selo e documentos mudaram juntos. Os nomes dos exercícios (`exNN_*`) não dependiam do nome e ficaram. |
+| 2026-12-23 | A ideia da página é entrar na função: `parse_line` abre dentro da linha 23, que a chamou, e fecha no `finish`. Assinatura (`into` um degrau abaixo, na linha amarela) e símbolo (a seta) saem do mesmo comando. O depurador ganhou `step`, `finish` e pilha de chamadas, com 54 passos gravados no GDB. |
+| 2026-12-23 | Os prints e o vídeo saem de `scripts/midia.mjs`, no Chrome sem janela: a sessão roda num pseudoterminal de verdade e aparece embaixo do código, com as cores da página. A faixa amarela segue a linha que o GDB mostra. Antes saíam de uma janela do VS Code, que para de desenhar com a tela bloqueada e perdia texto quando o foco mudava. |
 
 ## Revisão do plano (2026-12-22)
 

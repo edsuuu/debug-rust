@@ -17,13 +17,29 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | 7 | comandos da lição existem nos roteiros e o aviso bate | passou | `./confere.sh tudo`, `bash tests/confere_test.sh` | a parte estática passou nos 5; comando fora do roteiro, aviso sobrando e aviso faltando saem com 1 | 2026-12-23 |
 | 8 | `tudo` não altera a árvore | passou | `./confere.sh tudo` com árvore limpa, suja e com `kill -INT` no grupo | saiu 3, 3 e 130; `git status --porcelain`, `git diff` e `git stash list` iguais; nenhuma pasta temporária sobrando. A saída 0 saiu no CI, nos dois sistemas | 2026-12-23 |
 | 9 | nenhuma solução imprime | passou | `grep -E '^\+.*(println!\|dbg!)' solucoes/*.patch` | não devolveu nada | 2026-12-23 |
-| 10 | VS Code para no breakpoint | não executado | nenhum | CodeLLDB não instalado e modo desenvolvedor desligado; não existe `site/img/vscode-01.png`. Os prints do VS Code na página são só de editor e terminal, sem depuração pela interface | 2026-12-23 |
+| 10 | VS Code para no breakpoint | não executado | nenhum | CodeLLDB não instalado e modo desenvolvedor desligado; não existe `site/img/vscode-01.png`, e a página não tem print do VS Code | 2026-12-23 |
 | 11 | leitor que não viu o projeto termina a 01 | não executado | roteiro "Leitor zero", abaixo | quem percorreu já tinha lido o projeto, e a sessão de debugger não rodou | 2026-12-23 |
-| 12 | página completa, com 6 prints e 1 vídeo | passou | Chrome sem janela em `file://`, 375, 768 e 1440 px, claro e escuro | imagens, 1 vídeo e o depurador com 21 passos. Largura do documento igual à da janela, nenhum texto abaixo de 4,5:1, 0 animações com movimento reduzido, console vazio, primeira parada legível sem JavaScript. O vídeo e dois prints mostram o programa parado no GDB | 2026-12-23 |
+| 12 | página completa, com 6 prints e 1 vídeo | passou | Chrome sem janela em `file://`, 375, 768 e 1440 px, claro e escuro | 8 imagens, 1 vídeo e o depurador com 54 passos. Largura do documento igual à da janela, nenhum texto abaixo de 4,5:1, 0 animações com movimento reduzido, console vazio, primeira parada legível sem JavaScript. O vídeo e dois prints mostram o programa parado no GDB | 2026-12-23 |
 | 13 | arquivos de comunidade | passou | `test -s` em cada um | nenhum faltando; `docs/primeiras-tarefas.md` com 6 tarefas | 2026-12-23 |
 | 14 | CI nos dois sistemas | passou | `./confere.sh tudo` em `macos-26` e `ubuntu-24.04` | `01 ok` a `05 ok` nos dois, na [execução 51252226912](https://github.com/edsuuu/stepinto/actions/runs/51252226912) | 2026-12-23 |
 | 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
 | 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
+
+## Troca de nome e página nova (2026-12-23)
+
+| O que | Comando | Obtido |
+|---|---|---|
+| Nome antigo | `git grep -il` e `git ls-files`, com o nome antigo | nada, nem em nome de arquivo |
+| Testes no Mac | `bash tests/confere_test.sh` e `bash tests/vm_linux_test.sh` | 0 (2 casos não executados) e 0 |
+| Testes no Ubuntu | `./scripts/vm-linux.sh 'bash tests/confere_test.sh'` | 0 (2 casos não executados) |
+| Tutorial no Ubuntu, GDB 17.1 | `./scripts/vm-linux.sh './confere.sh ambiente; ./confere.sh tudo'` | 0 e 0, `01 ok` a `05 ok` |
+| Tutorial no Mac | `./confere.sh tudo` | 3, `NÃO EXECUTADO (modo desenvolvedor desligado)` |
+| Passos do depurador da página | `scripts/passos.py` rodado de novo na VM | os 54 iguais aos de `site/passos.js`, fora a ordem das chaves do `HashMap` |
+| Prints e vídeo | `node scripts/midia.mjs` | 8 prints e `ex01.mp4` (58 s) regravados e abertos um por um, o vídeo quadro a quadro de 4 em 4 s |
+| Página | Chrome sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, contraste mínimo 6,39:1, console vazio, 0 animações com movimento reduzido, primeira parada legível sem JavaScript |
+| Teclado | Tab pela página inteira e Enter em `step` e `finish` | todo elemento da página com contorno; entra na linha 11 e volta para a 24. O foco dentro do vídeo é o do navegador |
+
+As telas estão em `docs/evidencias/design/`; as que terminam em `-dentro` mostram o depurador parado em `parse_line`. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
 
 ## Validação do produto pronto (2026-12-23)
 
@@ -45,9 +61,9 @@ Clone novo do commit `b5c99f6`, seguindo o README do começo, sem mexer no códi
 | Página | Chrome 159 sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem horizontal; 7 imagens carregam e o vídeo toca; Tab passa por tudo com foco visível; Enter leva o depurador do passo 1 ao 21; 0 animações com movimento reduzido; nenhum erro no console; sem JavaScript a primeira parada fica legível e os botões somem |
 | Valores do depurador da página | `scripts/passos.py` rodado de novo na VM | iguais aos de `site/passos.js`; só muda a ordem das chaves do `HashMap`, que é aleatória |
 
-### Mídia nova
+### Mídia daquela rodada
 
-`site/video/ex01.mp4` (65 s), `site/img/01-fields.png` e `site/img/01-totals.png` mostram a lição 01 com o programa parado no GDB. Foram gravados como os da página (VS Code com perfil temporário, imagem da própria janela), com o terminal ligado por SSH à VM. É GDB no terminal: a depuração pela interface do VS Code continua sem execução.
+Trocada pela do `scripts/midia.mjs`. `site/video/ex01.mp4` (65 s), `site/img/01-fields.png` e `site/img/01-totals.png` mostravam a lição 01 com o programa parado no GDB. Foram gravados como os outros prints de então (VS Code com perfil temporário, imagem da própria janela), com o terminal ligado por SSH à VM. É GDB no terminal: a depuração pela interface do VS Code continua sem execução.
 
 ### Defeito D7, corrigido
 
@@ -181,7 +197,7 @@ Clone novo em pasta temporária, com o README e as lições na mão. Quem valido
 | Teste da VM | `bash tests/vm_linux_test.sh` | saiu 0, com disco vazio, sem Linux |
 | VM com GDB | `./scripts/vm-linux.sh sobe` | saiu 2, imagem ausente |
 
-Os sete prints e o vídeo existem, são do VS Code e do terminal de verdade com os dados fictícios do exercício, e aparecem em `site/index.html`. Não foram regravados. Falta a mídia do debugger parado, que só sai com o modo desenvolvedor ligado. As telas em `docs/evidencias/design/` continuam valendo: a página não mudou.
+Os sete prints e o vídeo existem, são do VS Code e do terminal de verdade com os dados fictícios do exercício, e aparecem em `site/index.html`. Não foram regravados. Falta a mídia do debugger parado, que só sai com o modo desenvolvedor ligado. As telas daquela rodada foram trocadas pelas da página nova.
 
 Os defeitos D1 a D6 foram reproduzidos nessa rodada e corrigidos depois.
 
@@ -204,7 +220,9 @@ Clone novo, seguindo o README e as lições 00 a 06. O código só foi aberto de
 | `bash tests/confere_test.sh` | passou | saiu 0, 2 casos anunciados como não executados |
 | `bash tests/vm_linux_test.sh` | passou | saiu 0, sem QEMU nem porta sobrando |
 
-### Como os prints e o vídeo foram feitos
+### Como os prints e o vídeo daquela rodada foram feitos
+
+Hoje saem de `scripts/midia.mjs`.
 
 VS Code 1.146 aberto pela própria tarefa, com perfil e HOME em pasta temporária, dentro de `vez tela 1`. A imagem vem da própria janela, pela porta de depuração do Chromium (`Page.captureScreenshot` e `Page.startScreencast`), porque o processo não tem permissão de Gravação de Tela. Os comandos foram digitados por script no terminal integrado. Nenhum `run` foi dado no LLDB. Os prints de terminal foram recortados para tirar a área vazia.
 

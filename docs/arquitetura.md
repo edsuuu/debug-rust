@@ -109,15 +109,15 @@ O caminho do leitor, com todo número tirado da saída do programa:
 1. Roda. A conferência 250 bate; a 500 sai 32 abaixo do livro. O erro está entre o 251 e o 500.
 2. Breakpoint com condição `movement.id == 251`. `v balance` mostra 1298, igual ao livro: o estado entra certo no intervalo.
 3. Uma diferença de 32 é o que sobra quando um movimento de 16 entra com o sinal trocado. Condição nova, `movement.quantity == 16`. No LLDB ela vai num breakpoint novo: na versão 21.1.8 trocar a condição de um breakpoint que já parou não teve efeito. Para no 271 (entrada, o saldo sobe 16) e no 294 (saída, desce 16): inocentes.
-4. Na terceira parada o movimento é um estorno. Watchpoint em `balance`, `continue`: valor antigo e valor novo mostram o saldo caindo 16 num estorno. O `id` dessa parada é a resposta.
+4. Na terceira parada o movimento é um estorno. Watchpoint em `balance` (`watch -l` no GDB; o motivo está em `docs/validacao.md`), `continue`: valor antigo e valor novo mostram o saldo caindo 16 num estorno. O `id` dessa parada é a resposta.
 
 Nenhum comando contém 317 nem 316; o número só aparece na saída do debugger. A hipótese do passo 3 é uma hipótese, e a lição diz o que fazer se ela não der em nada (olhar o intervalo com a reserva abaixo).
 
-Reserva, se a condição por campo não avaliar com processo vivo no LLDB da Apple: contagem (`--ignore-count 250`, o 250 vem da conferência que bateu) e breakpoint com comandos (`v movement balance` e `continue`), lendo a lista. Não executado.
+Reserva, se a condição por campo não avaliar com processo vivo no LLDB da Apple: contagem (`--ignore-count 250`, o 250 vem da conferência que bateu) e breakpoint com comandos (`v movement balance` e `continue`), lendo a lista. As duas formas rodaram no LLDB da Apple em 2026-12-23.
 
 ## O que foi executado nesta máquina
 
-Esta seção é a medição de 2026-12-22, antes do primeiro código. O GDB e a VM rodaram em 2026-12-23: ver `docs/validacao.md`.
+Esta seção é a medição de 2026-12-22, antes do primeiro código. O GDB, a VM e o LLDB da Apple (no CI) rodaram em 2026-12-23: ver `docs/validacao.md`.
 
 macOS 27.2.1 ARM64, `lldb-2103.0.34.407` (Command Line Tools), Rust 1.97.1, tokio 1.54.1. Protótipo em diretório temporário com quatro programas (`logica`, `panico`, `travado`, `assincrono`); os quatro compilaram e se comportaram como previsto (50 em vez de 60; panic; os dois últimos sem terminar em 3 s).
 

@@ -56,6 +56,9 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-23 | O depurador da página usa valores gravados no GDB, não simulados. `scripts/passos.py` pula as paradas de limpeza (a volta à 24 depois da 25), que não executam código novo. O depurador mostra a chave `"Ana "`, que é a pista da lição 01; a página já mostrava o conserto no vídeo. |
 | 2026-12-23 | Fonte do título: Martian Mono variável, do pacote npm `@fontsource-variable/martian-mono` 5.3.1, copiada para `site/fontes/` com a licença OFL. |
 | 2026-12-23 | `design-system.html` e as referências foram para `docs/design/`, porque o Pages publica `site/` inteiro. |
+| 2026-12-23 | Lição 02, GDB: `watch -l balance`, não `watch balance`. Em x86_64 o GDB 15 e o 17 descartam o watchpoint de variável local gravada depois do epílogo no código compilado. `set can-use-hw-watchpoints 0` foi rejeitado: resolve em x86_64 e quebra em ARM64. A prova está em `docs/validacao.md`. |
+| 2026-12-23 | Lição 05, LLDB: o roteiro pede só o `tx_count`, pelo ponteiro do `Arc`. `v rx.chan.inner` funciona, mas antes imprime cerca de 4 mil linhas de `RecursionError` do formatador do Rust. |
+| 2026-12-23 | Os `.lldb.esperado` saíram da execução no CI, porque o Mac do projeto está com o modo desenvolvedor desligado. |
 
 ## Revisão do plano (2026-12-22)
 

@@ -6,7 +6,7 @@ Tutorial para achar bug em Rust com debugger, sem espalhar `println!`. São cinc
 
 É para quem já escreve Rust e nunca se acertou com o debugger. Usa LLDB no macOS, GDB no Linux e o VS Code.
 
-> As sessões de GDB das lições 01 a 05 rodaram no Linux e mostram a saída real. As de LLDB no macOS e a lição do VS Code ainda não foram executadas: trazem os comandos, sem a saída. Veja [Limites conhecidos](#limites-conhecidos).
+> As sessões das lições 01 a 05 rodaram no LLDB (macOS) e no GDB (Linux) e mostram a saída real. A lição do VS Code ainda não foi executada: traz os passos, sem print. Veja [Limites conhecidos](#limites-conhecidos).
 
 [![GDB parado na linha 33: a Ana aparece duas vezes no mapa](site/img/01-totals.png)](https://edsuuu.github.io/debug-rust/)
 
@@ -66,9 +66,8 @@ A imagem tem 886 MB. O teste do script é `bash tests/vm_linux_test.sh`. O depur
 
 O que ainda não foi testado. O comando e o resultado de cada item estão em [docs/validacao.md](docs/validacao.md).
 
-- Nenhuma sessão rodou no LLDB da Apple com o programa vivo, porque o Mac em que o tutorial foi escrito está com o modo desenvolvedor desligado. Os roteiros `.lldb` não têm a saída esperada e, no Mac, `./confere.sh tudo` termina com 3. As mesmas sequências rodaram no LLDB 21.1.8 do Ubuntu.
-- O número do frame de `transfer` na lição 04 (6, no macOS) não foi conferido no LLDB da Apple. No Linux ele é 5.
-- O GDB só foi testado na versão 17.1, em Ubuntu 26.04 ARM64, numa máquina virtual. Linux x86_64 e outras distribuições não foram testados.
+- O LLDB da Apple só rodou em lote, no CI: `lldb-2100.0.17.203`, macOS 26 ARM64. Ninguém digitou a sessão num Mac, e Mac Intel não foi testado. Com o modo desenvolvedor desligado, `./confere.sh tudo` termina com 3.
+- O GDB rodou no Ubuntu: 15.1 em x86_64 e 17.1 em ARM64, sempre em máquina virtual. Outras distribuições não foram testadas.
 - A lição 06 e a coluna VS Code da cola não foram conferidas na tela. O CodeLLDB e o rust-analyzer não foram instalados.
 - O vídeo e os prints da sessão de debugger são do GDB. Falta gravar o LLDB e a depuração pela interface do VS Code.
 - A página não foi testada no Safari, no Firefox nem com leitor de tela.

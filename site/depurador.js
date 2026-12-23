@@ -35,6 +35,13 @@ function moverLinha(linha) {
   );
 }
 
+// A transição de parse_line muda o lugar da linha, então a rolagem espera ela acabar.
+async function seguirLinha() {
+  const parseLine = depurador.querySelector('.dentro');
+  await Promise.allSettled(parseLine.getAnimations().map(({ finished }) => finished));
+  depurador.querySelector('.atual').scrollIntoView({ block: 'nearest' });
+}
+
 function mostrarPilha(pilha) {
   elemento('pilha').replaceChildren(...pilha.toReversed().map(({ funcao, linha }) => {
     const item = criar('li', ` linha ${linha}`);
@@ -74,6 +81,7 @@ function irPara(passo) {
   elemento('situacao').textContent = descrever(pilha[0]);
   elemento('proxima').firstElementChild.textContent = atual === ultimo ? 'Recomeçar' : 'Próxima linha';
   atualizarBotoes();
+  seguirLinha();
 }
 
 function atualizarBotoes() {

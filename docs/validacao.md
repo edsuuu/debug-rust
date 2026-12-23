@@ -57,6 +57,15 @@ Tamanhos: 375x667, 375x812, 768x1024, 920x700, 1280x720 e 1440x900, sempre no Ch
 
 Rodados de novo depois do conserto: `bash tests/vm_linux_test.sh` 0, `bash tests/confere_test.sh` 0 no Mac e no Ubuntu (2 casos não executados em cada), `./confere.sh tudo` 3 no Mac (modo desenvolvedor desligado) e 0 no Ubuntu.
 
+### Publicação do nome novo (2026-12-23)
+
+| O que | Resultado |
+|---|---|
+| CI | `lldb`, `gdb`, `site` e `pages` passaram na [execução 51446695694](https://github.com/edsuuu/stepinto/actions/runs/51446695694), do commit `4b5001d` |
+| Endereços | o repositório e <https://edsuuu.github.io/stepinto/> respondem 200, e o `git clone` do README funciona. O endereço antigo da página responde 404 |
+| Links e mídia | os links externos da página, dos dois READMEs e das lições respondem 200; os 8 prints e o vídeo carregam |
+| Página no ar | Chrome sem janela, 1440 e 375 px, claro e escuro: sem rolagem lateral e sem erro no console. O Tab chega ao rodapé |
+
 ## Validação do produto pronto (2026-12-23)
 
 Clone novo do commit `b5c99f6`, seguindo o README do começo, sem mexer no código. Quem validou leu este arquivo antes, então o critério 11 continua sem prova.
@@ -221,7 +230,6 @@ Os defeitos D1 a D6 foram reproduzidos nessa rodada e corrigidos depois.
 
 - `sudo DevToolsSecurity -enable`: com as extensões, libera o critério 10.
 - Autorizar o download do CodeLLDB e do rust-analyzer: 10.
-- Publicar o nome novo, nesta ordem: renomear o repositório no GitHub, trocar o `origin` local, fazer o push e conferir se o repositório e a página respondem 200. Antes disso falham o `git clone`, os links das lições e o selo do CI.
 
 ## QA final (T8)
 

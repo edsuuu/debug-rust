@@ -35,7 +35,7 @@ Se preferir um terminal só, abra o programa por dentro do debugger (`rust-lldb 
 
 ## Sessão no LLDB
 
-> **Bloco LLDB não executado.** Esta sessão ainda não rodou de verdade: a máquina em que a lição foi escrita estava com o modo desenvolvedor do macOS desligado. Os comandos estão aqui sem a saída. A mesma sequência rodou no LLDB 21.1.8 do Ubuntu, com o frame 5 no lugar do 6, que não é o da Apple.
+A saída abaixo veio do `lldb-2100.0.17.203`, num Mac ARM64 do GitHub Actions (`macos-26`).
 
 Troque `PID` pelo número do processo:
 
@@ -47,6 +47,15 @@ rust-lldb -p PID
 
 ```
 (lldb) thread backtrace all
+```
+
+As linhas que interessam, sem os endereços e sem o conteúdo de `from` e `to`:
+
+```
+  thread #2, name = 'ida'
+    frame #6: ex04_transfer::transfer(from=..., to=..., amount=30) at ex04_transfer.rs:8:25
+  thread #3, name = 'volta'
+    frame #6: ex04_transfer::transfer(from=..., to=..., amount=10) at ex04_transfer.rs:8:25
 ```
 
 São três threads. A principal só espera as outras duas terminarem. Procure as que se chamam `ida` e `volta` e, em cada uma, o frame de `transfer`: os frames acima dele, de número menor, são a biblioteca padrão e o sistema esperando um lock. Compare a linha do arquivo nas duas.
@@ -64,9 +73,9 @@ São três threads. A principal só espera as outras duas terminarem. Procure as
 (lldb) v *to
 ```
 
-`thread select` escolhe a thread e `frame select` o frame dela. Se no seu `ida` não for a thread 2, ou `transfer` não for o frame 6, use os números da lista acima. O 6 foi contado na pilha do macOS, fora do LLDB. No Linux a espera pelo lock usa outras funções, e o número é 5.
+`thread select` escolhe a thread e `frame select` o frame dela. Se no seu `ida` não for a thread 2, ou `transfer` não for o frame 6, use os números da sua lista. No Linux a espera pelo lock usa outras funções, e o número é 5.
 
-Cada conta se reconhece pelo saldo, no campo `data` do `Mutex`. Compare o `from` de uma thread com o `to` da outra. Cada thread já travou o seu `from` no primeiro `lock()` e agora espera o `to`, que é a conta que a outra travou. Nenhuma solta o que tem, e isso é um deadlock.
+Cada `v` mostra o `Mutex` inteiro numa linha comprida. A conta se reconhece pelo saldo, no fim da linha: `data:{value:100}` ou `data:{value:50}`. Na `ida` saem 100 e 50; na `volta`, 50 e 100. Compare o `from` de uma thread com o `to` da outra. Cada thread já travou o seu `from` no primeiro `lock()` e agora espera o `to`, que é a conta que a outra travou. Nenhuma solta o que tem, e isso é um deadlock.
 
 Para sair, digite `quit` e confirme que quer soltar o programa. Ele continua travado: encerre com Ctrl-C no primeiro terminal.
 

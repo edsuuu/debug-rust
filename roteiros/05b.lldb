@@ -7,4 +7,4 @@ continue
 v value total
 continue
 v value total
-v rx.chan.inner
+v rx.chan.inner.ptr.pointer->data.tx_count

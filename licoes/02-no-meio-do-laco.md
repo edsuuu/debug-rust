@@ -23,7 +23,7 @@ A conferência 250 bate e a 500 sai 32 abaixo. Então o primeiro erro está entr
 
 ## Sessão no LLDB
 
-> **Bloco LLDB não executado.** Esta sessão ainda não rodou de verdade: a máquina em que a lição foi escrita estava com o modo desenvolvedor do macOS desligado. Os comandos estão aqui sem a saída. A mesma sequência rodou no LLDB 21.1.8 do Ubuntu, que não é o da Apple. Só a linha do breakpoint foi conferida no programa compilado.
+A saída abaixo veio do `lldb-2100.0.17.203`, num Mac ARM64 do GitHub Actions (`macos-26`).
 
 ```
 cargo build --bin ex02_stock
@@ -39,7 +39,13 @@ rust-lldb target/debug/ex02_stock
 (lldb) v balance
 ```
 
-`breakpoint modify -c` põe uma condição no breakpoint 1: o programa só para quando ela é verdadeira. O 251 é o primeiro movimento depois da conferência que bateu. A linha 47 ainda não rodou, então `balance` é o saldo depois do 250 e tem que ser igual ao do livro. Se for, o erro está daqui para a frente.
+Saída do `v`:
+
+```
+(long) balance = 1298
+```
+
+`breakpoint modify -c` põe uma condição no breakpoint 1: o programa só para quando ela é verdadeira. O 251 é o primeiro movimento depois da conferência que bateu. A linha 47 ainda não rodou, então `balance` é o saldo depois do 250. Ele é igual ao do livro: o erro está daqui para a frente.
 
 ### Uma hipótese tirada da diferença
 
@@ -57,9 +63,16 @@ Um movimento de 16 aplicado com o sinal trocado deixa 32 de diferença: deveria 
 (lldb) v movement
 ```
 
+Saída dos dois primeiros `v`; o terceiro é seu:
+
+```
+(ex02_stock::Movement) movement = {id:271, kind:In, quantity:16}
+(ex02_stock::Movement) movement = {id:294, kind:Out, quantity:16}
+```
+
 Em cada parada olhe `kind`. Entrada que soma e saída que subtrai estão certas. Siga até aparecer um tipo que você ainda não tinha visto.
 
-O breakpoint novo não é capricho. No LLDB 21, trocar a condição de um breakpoint que já parou não teve efeito: ele seguiu com a condição antiga e o programa foi até o fim.
+O breakpoint novo não é capricho. O LLDB da Apple aceita trocar a condição do primeiro, mas no LLDB 21.1.8 do Ubuntu trocar a condição de um breakpoint que já parou não teve efeito: ele seguiu com a condição antiga e o programa foi até o fim.
 
 ### Ver o saldo mudar
 
@@ -68,7 +81,15 @@ O breakpoint novo não é capricho. No LLDB 21, trocar a condição de um breakp
 (lldb) continue
 ```
 
-O watchpoint para o programa quando `balance` muda e mostra o valor antigo e o novo. Compare com o que um movimento desse tipo deveria fazer com o estoque. Se o saldo foi para o lado errado, você achou. Para sair do LLDB, digite `quit`.
+Saída do `continue`:
+
+```
+Watchpoint 1 hit:
+old value: 1666
+new value: 1650
+```
+
+O watchpoint para o programa quando `balance` muda e mostra o valor antigo e o novo. Ao ser criado, ele já imprime um `hit` com o valor atual; o que interessa é o do `continue`. Compare com o que um movimento desse tipo deveria fazer com o estoque. Se o saldo foi para o lado errado, você achou. Para sair do LLDB, digite `quit`.
 
 ### Se a condição não funcionar: contar e listar
 
@@ -87,6 +108,15 @@ Se o LLDB reclamar da condição, ou se a hipótese do 16 não der em nada, cont
 (lldb) breakpoint command add -o 'v movement balance' 1
 (lldb) breakpoint modify --auto-continue true 1
 (lldb) continue
+```
+
+Começo da lista:
+
+```
+(ex02_stock::Movement) movement = {id:252, kind:Out, quantity:21}
+(long) balance = 1312
+(ex02_stock::Movement) movement = {id:253, kind:In, quantity:5}
+(long) balance = 1291
 ```
 
 O saldo de cada parada é o de antes do movimento, então o efeito aparece na parada seguinte. Leia a lista até o primeiro saldo que não combina com o tipo do movimento anterior.

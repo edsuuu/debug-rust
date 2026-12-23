@@ -1,0 +1,5 @@
+stop reason = breakpoint 1.1
+{id:251, kind:In, quantity:14}
+balance = 1298
+{id:252, kind:Out, quantity:21}
+{id:1000, kind:

@@ -1,0 +1,9 @@
+stop reason = breakpoint 1.1
+balance = 1298
+stop reason = breakpoint 2.1
+kind:In, quantity:16}
+kind:Out, quantity:16}
+kind:Refund, quantity:16}
+old value: 1666
+new value: 1650
+stop reason = watchpoint 1

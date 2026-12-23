@@ -1,0 +1,8 @@
+name = 'ida'
+name = 'volta'
+ex04_transfer::transfer(from=
+at ex04_transfer.rs:8:25
+*from = {inner:
+*to = {inner:
+data:{value:100}}
+data:{value:50}}

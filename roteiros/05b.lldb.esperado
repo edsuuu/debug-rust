@@ -1,0 +1,7 @@
+stop reason = breakpoint 1.1
+ex05_queue::consumer::{closure#0}
+at ex05_queue.rs:16:9
+ex05_queue::run::{closure#0}
+total = 0
+total = 6
+tx_count = {inner:{value:{v:{value:{0:1}}}}}

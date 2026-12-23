@@ -1,6 +1,6 @@
 # Cola: LLDB, GDB e VS Code
 
-Os comandos de LLDB e GDB são os dos roteiros em `roteiros/`, com os nomes dos exercícios como exemplo. A coluna do GDB rodou no Linux (GDB 17.1). A do LLDB ainda não rodou no LLDB da Apple com o programa vivo, e a do VS Code não foi conferida na tela.
+Os comandos de LLDB e GDB são os dos roteiros em `roteiros/`, com os nomes dos exercícios como exemplo. A coluna do LLDB rodou no macOS 26 ARM64 (`lldb-2100.0.17.203`) e a do GDB no Linux (GDB 15.1 x86_64 e 17.1 ARM64). A do VS Code não foi conferida na tela.
 
 | Ação | LLDB (`rust-lldb`) | GDB (`rust-gdb`) | VS Code (CodeLLDB) |
 |---|---|---|---|

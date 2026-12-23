@@ -22,7 +22,7 @@ A mensagem diz a linha, mas não qual seção. `RUST_BACKTRACE=1` mostra as fun�
 
 ## Sessão no LLDB
 
-> **Bloco LLDB não executado.** Esta sessão ainda não rodou de verdade: a máquina em que a lição foi escrita estava com o modo desenvolvedor do macOS desligado. Os comandos estão aqui sem a saída. A mesma sequência rodou no LLDB 21.1.8 do Ubuntu, que não é o da Apple.
+A saída abaixo veio do `lldb-2100.0.17.203`, num Mac ARM64 do GitHub Actions (`macos-26`).
 
 ```
 cargo build --bin ex03_report
@@ -37,6 +37,19 @@ rust-lldb target/debug/ex03_report
 (lldb) bt
 ```
 
+Trecho do `bt`, sem os endereços:
+
+```
+  * frame #0: __rustc::rust_panic at panicking.rs:883:16
+    ...
+    frame #7: core::option::unwrap_failed at option.rs:2253:5
+    frame #8: <core::option::Option<&u32>>::unwrap(self=None) at option.rs:1016:21
+    frame #9: ex03_report::peak(values=size=0) at ex03_report.rs:24:26
+    frame #10: ex03_report::render(section=...) at ex03_report.rs:28:42
+    frame #11: ex03_report::build(sections=size=6) at ex03_report.rs:34:26
+    frame #12: ex03_report::main at ex03_report.rs:41:18
+```
+
 `rust_panic` é uma função da biblioteca padrão por onde o panic passa, feita para receber breakpoint. Parado nela, nada foi desmontado: a pilha inteira ainda está lá. Leia o `bt` de cima para baixo: primeiro o maquinário do panic, depois `peak`, `render`, `build` e `main`.
 
 ### Subir até quem tem o nome
@@ -48,7 +61,7 @@ rust-lldb target/debug/ex03_report
 (lldb) v *section
 ```
 
-`frame select` troca o frame que você está olhando, sem andar o programa. O 10 é o número que saiu no LLDB 21 e no GDB 17, no Linux, e o que se conta na pilha do Mac com `RUST_BACKTRACE=full`. Se no seu `bt` o número ao lado de `render` for outro, use o seu. `section` é uma referência, e o `*` mostra a struct para onde ela aponta. Para sair do LLDB, digite `quit`.
+`frame select` troca o frame que você está olhando, sem andar o programa. O 10 é o número ao lado de `render` no `bt` acima; se no seu for outro, use o seu. `section` é uma referência, e o `*` mostra a struct para onde ela aponta, com o `name` que a pergunta quer. Para sair do LLDB, digite `quit`.
 
 ## Sessão no GDB
 

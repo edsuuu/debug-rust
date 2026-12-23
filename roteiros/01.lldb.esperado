@@ -1,0 +1,11 @@
+stop reason = breakpoint 1.1
+(&str) line = "30;Ana"
+fields = size=2 {
+ex01_orders::parse_line(line="30;Ana") at ex01_orders.rs:15:24
+ex01_orders::main at ex01_orders.rs:32:18
+parsed = Order{amount:30, customer:"Ana"}
+stop reason = breakpoint 2.1
+totals = size=4 {
+("Ana", 30)
+("Ana ", 20)
+ana = Some(30)

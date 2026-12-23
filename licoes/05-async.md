@@ -61,7 +61,7 @@ Não dá para olhar a task dormindo, mas dá para parar o programa quando ela es
 
 ## Sessão no LLDB
 
-> **Bloco LLDB não executado.** Esta sessão e a de anexar, acima, ainda não rodaram de verdade no LLDB: a máquina em que a lição foi escrita estava com o modo desenvolvedor do macOS desligado. Os comandos estão aqui sem a saída. A mesma sequência rodou no LLDB 21.1.8 do Ubuntu, que não é o da Apple.
+A saída abaixo e a sessão de anexar, acima, são do `lldb-2100.0.17.203`, num Mac ARM64 do GitHub Actions (`macos-26`).
 
 ```
 rust-lldb target/debug/ex05_queue
@@ -72,8 +72,18 @@ rust-lldb target/debug/ex05_queue
 (lldb) run
 (lldb) bt
 (lldb) v value total
-(lldb) v rx.chan.inner
+(lldb) v rx.chan.inner.ptr.pointer->data.tx_count
 (lldb) continue
+```
+
+Começo do `bt`, sem os endereços e os argumentos, e a primeira saída de `v value total`:
+
+```
+  * frame #0: ex05_queue::consumer::{closure#0} at ex05_queue.rs:16:9
+    frame #1: ex05_queue::run::{closure#0} at ex05_queue.rs:35:18
+    frame #2: ex05_queue::main::{closure#0} at ex05_queue.rs:41:23
+(unsigned int) value = 2
+(unsigned int) total = 0
 ```
 
 Agora o `bt` mostra `consumer` chamado por `run`, porque o tokio está executando essa future neste momento. O nome aparece como `consumer::{closure#0}`: por baixo, um `async fn` é uma espécie de closure.
@@ -82,7 +92,13 @@ Repita `v value total` e `continue`, contando as paradas. Chega uma vez em que o
 
 ### Quem ainda pode mandar
 
-`rx.recv()` só devolve `None` quando **todos** os `Sender` do canal foram descartados. O próprio canal conta quantos existem: numa das paradas, procure `tx_count` na saída de `v rx.chan.inner`. A saída é longa, porque é o canal inteiro.
+`rx.recv()` só devolve `None` quando **todos** os `Sender` do canal foram descartados. O próprio canal conta quantos existem: numa das paradas, peça o `tx_count`. Saída:
+
+```
+rx.chan.inner.ptr.pointer->data.tx_count = {inner:{value:{v:{value:{0:1}}}}}
+```
+
+O número é o último: 1. O caminho é comprido porque passa por dentro do `Arc`. Não peça `v rx.chan.inner` inteiro: o formatador do Rust se perde no canal e imprime milhares de linhas de erro de Python antes da resposta.
 
 As duas tasks já terminaram (`join_all` esperou por elas) e `drop(tx)` já rodou. Se a conta ainda não é zero, algum `Sender` está vivo dentro de `run`, esperando junto com você pelo fim da função. Ache qual.
 

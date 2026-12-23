@@ -20,7 +20,7 @@ O certo é 50. O programa não dá erro e não diz mais nada. Leia `src/bin/ex01
 
 ## Sessão no LLDB
 
-> **Bloco LLDB não executado.** Esta sessão ainda não rodou de verdade: a máquina em que a lição foi escrita estava com o modo desenvolvedor do macOS desligado. Os comandos estão aqui sem a saída. A mesma sequência rodou no LLDB 21.1.8 do Ubuntu, que não é o da Apple. As linhas dos breakpoints foram conferidas no programa compilado.
+A saída abaixo veio do `lldb-2100.0.17.203`, num Mac ARM64 do GitHub Actions (`macos-26`). Endereços, número do processo e a ordem das chaves do mapa mudam a cada execução.
 
 Compile e abra o programa no debugger:
 
@@ -39,7 +39,16 @@ A linha 23 chama `parse_line` uma vez por linha do arquivo. Pare nela e rode:
 (lldb) v line
 ```
 
-`b` cria o breakpoint, `run` inicia o programa e `v` mostra a variável. `line` é a linha do arquivo que está sendo lida.
+Fim da saída:
+
+```
+-> 23  	        let parsed = parse_line(line);
+(&str) line = "30;Ana" {
+  [0] = '3'
+  ...
+```
+
+`b` cria o breakpoint, `run` inicia o programa e `v` mostra a variável. `line` é a linha do arquivo que está sendo lida. O `v` mostra também cada letra; daqui em diante elas saem cortadas. O aviso `no plugin for the language "rust"`, que aparece no `run`, é normal.
 
 ### Entrar na função
 
@@ -51,6 +60,18 @@ A linha 23 chama `parse_line` uma vez por linha do arquivo. Pare nela e rode:
 (lldb) bt
 ```
 
+Saída do `v` e do `bt`, com os endereços, o `csv` e os frames da biblioteca padrão cortados:
+
+```
+(alloc::vec::Vec<&str, alloc::alloc::Global>) fields = size=2 {
+  [0] = "30"
+  [1] = "Ana"
+}
+  * frame #0: ex01_orders::parse_line(line="30;Ana") at ex01_orders.rs:15:24
+    frame #1: ex01_orders::group_by_customer(csv=...) at ex01_orders.rs:23:22
+    frame #2: ex01_orders::main at ex01_orders.rs:32:18
+```
+
 `step` entra em `parse_line`. `next` anda uma linha sem entrar em outras funções. Depois do segundo `next` a linha 14 já rodou e `fields` existe. `bt` mostra a pilha: quem chamou quem até aqui.
 
 ### Voltar para quem chamou
@@ -59,6 +80,12 @@ A linha 23 chama `parse_line` uma vez por linha do arquivo. Pare nela e rode:
 (lldb) finish
 (lldb) next
 (lldb) v parsed
+```
+
+Saída do `v`:
+
+```
+(ex01_orders::Line) parsed = Order{amount:30, customer:"Ana"}
 ```
 
 `finish` roda até a função atual terminar e devolve você a `group_by_customer`. O `next` termina a linha 23, e `parsed` passa a ter o enum `Line` que a função devolveu.
@@ -77,6 +104,18 @@ O laço repete isso para cada linha. Em vez de dar `next` até o fim, desligue o
 (lldb) continue
 ```
 
+Saída dos dois `v`, com os tipos cortados:
+
+```
+totals = size=4 {
+  [0] = ("Ana", 30)
+  [1] = ("Carla", 40)
+  [2] = ("Bruno", 40)
+  [3] = ("Ana ", 20)
+}
+ana = Some(30)
+```
+
 `totals` é o `HashMap`. Compare as chaves com os clientes que você vê no arquivo, prestando atenção nas aspas. Depois do `next`, `ana` é o `Option` que sai da busca por `"Ana"`. O último `continue` deixa o programa terminar. Para sair do LLDB, digite `quit`.
 
 ### O que o `p` não faz
@@ -87,7 +126,13 @@ O reflexo é perguntar o tamanho do mapa com um método. Em outra sessão, parad
 (lldb) p totals.len()
 ```
 
-Esse comando dá erro: o LLDB da Apple não chama método de Rust. Para coleções, use `v`.
+Começo da resposta:
+
+```
+error: no member named 'len' in 'std::collections::hash::map::HashMap<...>'
+```
+
+O LLDB da Apple não chama método de Rust. Para coleções, use `v`.
 
 ## Sessão no GDB
 

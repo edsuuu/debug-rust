@@ -49,15 +49,17 @@ Clone novo do commit `b5c99f6`, seguindo o README do começo, sem mexer no códi
 
 `site/video/ex01.mp4` (65 s), `site/img/01-fields.png` e `site/img/01-totals.png` mostram a lição 01 com o programa parado no GDB. Foram gravados como os da página (VS Code com perfil temporário, imagem da própria janela), com o terminal ligado por SSH à VM. É GDB no terminal: a depuração pela interface do VS Code continua sem execução.
 
-### Defeito aberto
+### Defeito D7, corrigido
 
-D7, só afeta quem mantém: `scripts/vm-linux.sh sobe` não se recupera depois de encontrar a porta 4100 ocupada por outro SSH.
+Só afetava quem mantém: `scripts/vm-linux.sh sobe` não se recuperava depois de encontrar a porta 4100 ocupada por outro SSH.
 
 1. Num clone com a VM no ar, deixe a porta 4100 ocupada.
 2. Em outro clone, com a imagem em `.vm/`, rode `./scripts/vm-linux.sh sobe`. Ele sai 1, `o QEMU parou`, o que está certo.
 3. Pare a primeira VM e repita o `sobe` no segundo clone.
 
-Esperado: a VM sobe. Obtido: depois de 180 s, `a VM não respondeu por SSH em 180 s`, em toda tentativa. No passo 2 o `ssh` já tinha gravado em `.vm/known_hosts` a chave do outro servidor, e a VM certa passa a ser recusada. Reproduzido duas vezes. Contorno: `./scripts/vm-linux.sh para`, apagar `.vm/known_hosts` e repetir.
+Esperado: a VM sobe. Obtido antes: depois de 180 s, `a VM não respondeu por SSH em 180 s`, em toda tentativa. No passo 2 o `ssh` já tinha gravado em `.vm/known_hosts` a chave do outro servidor, e a VM certa passa a ser recusada. Reproduzido duas vezes.
+
+Agora o arquivo é apagado antes de cada boot. Com uma chave errada gravada de propósito em `.vm/known_hosts`, `sobe` respondeu `VM no ar` em 25 s.
 
 ## LLDB da Apple e watchpoint em x86_64 (2026-12-23)
 

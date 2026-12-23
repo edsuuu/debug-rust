@@ -1,4 +1,4 @@
-# debug-rust: plano de implementação
+# stepinto: plano de implementação
 
 > **Para quem executa:** use `superpowers:subagent-driven-development` (recomendado) ou `superpowers:executing-plans`, tarefa por tarefa. Os passos usam `- [ ]`.
 
@@ -16,8 +16,8 @@ Este plano é a segunda versão. A primeira foi reprovada em revisão; o que mud
 
 - Pasta: a raiz deste repositório. Não sair dela, não fazer push, não publicar.
 - `vez` abaixo é `python3 ../programa/bin/vez`. Compilação, `cargo test`, `./confere.sh tudo` e comando dentro da VM: `CARGO_BUILD_JOBS=2 vez pesado 3 <comando>`. Abrir janela, capturar ou gravar tela: `vez tela 1 <comando>`, e a captura pega só a janela do produto. Processo que fica em segundo plano (a VM) nunca sobe por dentro do `vez`, porque seguraria a vaga.
-- Portas: só 4100 a 4109 em 127.0.0.1. A 4100 é o SSH da VM.
-- Temporário de quem executa a tarefa: só em pasta nova criada com `mktemp -d /private/tmp/debug-rust-XXXXXX`. Não usar nem apagar pasta que a tarefa não criou.
+- Portas: só 4590 a 4599 em 127.0.0.1. A 4590 é o SSH da VM.
+- Temporário de quem executa a tarefa: só em pasta nova criada com `mktemp -d /private/tmp/stepinto-XXXXXX`. Não usar nem apagar pasta que a tarefa não criou.
 - Toolchain `1.100.0`, edition 2024. Única dependência: `tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "sync", "time"] }`.
 - `confere.sh` roda em `/bin/bash` 3.2, sem `timeout`, sem `sudo`, sem array associativo, sem `mapfile`. Saídas: 0 passou, 1 falhou, 2 uso ou ferramenta ausente, 3 não executado.
 - Identificadores em inglês. Lições, mensagens, dados e comentários em português do Brasil.
@@ -115,7 +115,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
 **Resultado:** a primeira sessão de debugger executada de verdade neste projeto: a lição 01 em `rust-gdb` num Linux arm64, e o caminho pronto para T3 e T4 rodarem as delas.
 
 **Interfaces:**
-- `./scripts/vm-linux.sh sobe`: inicia a VM (QEMU `-accel hvf`, 2 vCPUs, 2 GB, `-display none`, SSH em `127.0.0.1:4100`), guarda o pid em `.vm/qemu.pid`. Não roda por dentro do `vez`. Sem a imagem em `.vm/`, sai com 2 e imprime `imagem ausente (bloqueio 3)`.
+- `./scripts/vm-linux.sh sobe`: inicia a VM (QEMU `-accel hvf`, 2 vCPUs, 2 GB, `-display none`, SSH em `127.0.0.1:4590`), guarda o pid em `.vm/qemu.pid`. Não roda por dentro do `vez`. Sem a imagem em `.vm/`, sai com 2 e imprime `imagem ausente (bloqueio 3)`.
 - `./scripts/vm-linux.sh '<comando>'`: copia a árvore (com `.git`, sem `target/` e sem `.vm/`) por `tar` sobre SSH para uma pasta nova dentro da VM, roda o comando lá, apaga a pasta e devolve o código de saída. Duas chamadas ao mesmo tempo não se enxergam.
 - `./scripts/vm-linux.sh para`: desliga só a VM do `.vm/qemu.pid`.
 - Imagem, disco e chave SSH ficam em `.vm/`, fora do Git. A chave é gerada ali; não usa a do dono.
@@ -129,7 +129,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
 - [ ] Lição 00, parte Linux (`gdb`, `rust-gdb`, `ptrace_scope` com as duas saídas). Bloco GDB da lição 01 copiado da saída real.
 - [ ] Sem a imagem: script e roteiros escritos pela documentação, sem `.esperado`, lição com `Bloco GDB não executado`, tudo anotado em `docs/notas/T2.md`.
 
-**Prova:** com a VM: `./scripts/vm-linux.sh sobe && CARGO_BUILD_JOBS=2 python3 ../programa/bin/vez pesado 3 ./scripts/vm-linux.sh './confere.sh ambiente && ./confere.sh tudo 01'` sai com 0 e imprime `01 ok`; `lsof -nP -iTCP:4100 -sTCP:LISTEN` mostra só o QEMU em 127.0.0.1. Sem a imagem: `./scripts/vm-linux.sh sobe` sai com 2 com a mensagem do bloqueio 3 e `grep -c 'Bloco GDB não executado' licoes/01-valor-errado.md` devolve 1. Nos dois casos, no Mac, `./confere.sh tudo 01` continua saindo com 0 ou 3, nunca com 1.
+**Prova:** com a VM: `./scripts/vm-linux.sh sobe && CARGO_BUILD_JOBS=2 python3 ../programa/bin/vez pesado 3 ./scripts/vm-linux.sh './confere.sh ambiente && ./confere.sh tudo 01'` sai com 0 e imprime `01 ok`; `lsof -nP -iTCP:4590 -sTCP:LISTEN` mostra só o QEMU em 127.0.0.1. Sem a imagem: `./scripts/vm-linux.sh sobe` sai com 2 com a mensagem do bloqueio 3 e `grep -c 'Bloco GDB não executado' licoes/01-valor-errado.md` devolve 1. Nos dois casos, no Mac, `./confere.sh tudo 01` continua saindo com 0 ou 3, nunca com 1.
 
 ---
 
@@ -193,7 +193,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
 
 **Passos:**
 - [ ] `launch.json` e `extensions.json`.
-- [ ] Instalar as duas extensões num perfil isolado, em pasta de `mktemp -d /private/tmp/debug-rust-XXXXXX`: `code --user-data-dir <tmp>/dados --extensions-dir <tmp>/ext --install-extension ...`. Não tocar no perfil do dono.
+- [ ] Instalar as duas extensões num perfil isolado, em pasta de `mktemp -d /private/tmp/stepinto-XXXXXX`: `code --user-data-dir <tmp>/dados --extensions-dir <tmp>/ext --install-extension ...`. Não tocar no perfil do dono.
 - [ ] Só com modo desenvolvedor ligado (o CodeLLDB também depende dele): abrir a pasta nesse perfil com `vez tela 1 code --wait --new-window ...`, parar no breakpoint do `ex01_orders` e guardar em `docs/evidencias/vscode-01.png` a captura só da janela do VS Code.
 - [ ] Lição 06 com a preparação do VS Code dentro dela e os três percursos. Sem sessão executada, leva o aviso `Bloco VS Code não executado` e não descreve tela que ninguém viu.
 - [ ] `cola.md`: uma linha por ação (parar numa linha, condicional, watchpoint, pilha, threads, anexar, parar no panic). As colunas LLDB e GDB só trazem comando que está em algum roteiro.
@@ -239,7 +239,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
   - resposta errada sai com 1; exercício sem conserto sai com 1;
   - árvore suja (arquivo modificado e arquivo novo): `tudo 01` não sai com 2, e `git status --porcelain`, `git diff` e `git stash list` saem iguais ao que entraram;
   - `tudo` interrompido com `kill -INT` no meio: nenhum patch aplicado na árvore e nenhuma pasta temporária do script sobrando;
-  - clone em `"$TMP/com espaco/dr"` passa; chamada de outro diretório passa; `PATH` sem `timeout` passa;
+  - clone em `"$TMP/com espaco/copia"` passa; chamada de outro diretório passa; `PATH` sem `timeout` passa;
   - `DevToolsSecurity` falso no `PATH` respondendo `disabled`, e `rust-lldb` falso que registra as chamadas: `ambiente` sai com 1 e imprime o comando; `tudo 01` sai com 3, imprime `NÃO EXECUTADO (modo desenvolvedor desligado)`, não imprime `01 ok`, e nenhuma chamada registrada roda roteiro;
   - roteiro sem `.esperado`: sai com 3; lição sem o aviso correspondente faz `tudo` sair com 1;
   - `.esperado` com linha `!` que aparece na saída: sai com 1;
@@ -249,7 +249,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
 - [ ] Leitor zero: clone limpo em pasta temporária; seguir só o `README.md` e a lição 01, sem abrir `solucoes/`; anotar cada passo, onde travou e o tempo. Com LLDB não executado, o leitor zero segue o bloco GDB dentro da VM, e isso fica escrito.
 - [ ] `docs/validacao.md`: tabela com os 16 critérios, comando, saída resumida, data, e "não executado" onde for o caso.
 
-**Prova:** `T=$(mktemp -d /private/tmp/debug-rust-XXXXXX) && git clone -q . "$T/dr" && cd "$T/dr" && { CARGO_BUILD_JOBS=2 python3 ../programa/bin/vez pesado 3 ./confere.sh tudo; c=$?; test $c -eq 0 -o $c -eq 3; } && bash tests/confere_test.sh` sai com 0; com a VM, o mesmo `vez pesado 3` com `./scripts/vm-linux.sh './confere.sh tudo && bash tests/confere_test.sh'` sai com 0; `grep -c '^| [0-9]' docs/validacao.md` devolve 16.
+**Prova:** `T=$(mktemp -d /private/tmp/stepinto-XXXXXX) && git clone -q . "$T/copia" && cd "$T/copia" && { CARGO_BUILD_JOBS=2 python3 ../programa/bin/vez pesado 3 ./confere.sh tudo; c=$?; test $c -eq 0 -o $c -eq 3; } && bash tests/confere_test.sh` sai com 0; com a VM, o mesmo `vez pesado 3` com `./scripts/vm-linux.sh './confere.sh tudo && bash tests/confere_test.sh'` sai com 0; `grep -c '^| [0-9]' docs/validacao.md` devolve 16.
 
 ---
 
@@ -286,7 +286,7 @@ Em qualquer linha, o que não rodou está em `docs/validacao.md` e em "Limites c
 8. Toolchain: a máquina tem a `stable` em 1.97.1 e a 1.100.0; o projeto fixa a 1.100.0, já instalada (o `rustup` baixa para quem não tem). Nome de símbolo e linha mudam entre versões.
 9. Vídeo e prints dependem de permissão de gravação de tela. Sem ela a página sai sem galeria e o critério 12 fica "não executado".
 10. Duas tarefas na mesma pasta: tratado com `tudo` em cópia do HEAD, `tudo NN` e a lista de comandos de Git proibidos. Continua valendo a disciplina de commit com caminho explícito.
-11. O diretório temporário é dividido entre agentes em paralelo: um protótipo da primeira rodada foi sobrescrito por outro. Usar sempre pasta nova de `mktemp -d /private/tmp/debug-rust-XXXXXX`.
+11. O diretório temporário é dividido entre agentes em paralelo: um protótipo da primeira rodada foi sobrescrito por outro. Usar sempre pasta nova de `mktemp -d /private/tmp/stepinto-XXXXXX`.
 12. Sessão de LLDB que nunca rodou aqui só ganha `.esperado` depois do primeiro CI. Até lá o job `lldb` sai com 3 e fica vermelho de propósito.
 
 ## Fora da v1
@@ -300,5 +300,5 @@ O 1 e o 3 são pedidos antes da T1. Nenhum deles para o plano; a tabela "O que �
 1. Ligar o modo desenvolvedor: `sudo DevToolsSecurity -enable` (pede a senha de administrador). Há um diálogo de senha do sistema aberto pelo teste das 20:20 da primeira rodada; pode cancelar.
 2. Conceder Gravação de Tela e o controle do Terminal e do VS Code para a T5 e a T8 gravarem prints e vídeo.
 3. Autorizar o download da imagem Debian arm64 (cerca de 400 MB, do site oficial, com sha512 conferido) para a VM do GDB. Sem isso o GDB só é provado no CI.
-4. Push para `edsuuu/debug-rust` e ativação do GitHub Pages. É quando o CI roda pela primeira vez.
+4. Push para `edsuuu/stepinto` e ativação do GitHub Pages. É quando o CI roda pela primeira vez.
 5. Opcional: confirmar a instalação das skills que a `find-skills` achou (`mohitmishra786/low-level-dev-skills@lldb` e `@rust-debugging`). O plano não depende delas.

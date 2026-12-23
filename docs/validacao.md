@@ -1,4 +1,4 @@
-# debug-rust: validação
+# stepinto: validação
 
 Cada critério de `docs/objetivo.md` com o comando e o que saiu. Só conta como "passou" o que foi executado.
 
@@ -21,7 +21,7 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | 11 | leitor que não viu o projeto termina a 01 | não executado | roteiro "Leitor zero", abaixo | quem percorreu já tinha lido o projeto, e a sessão de debugger não rodou | 2026-12-23 |
 | 12 | página completa, com 6 prints e 1 vídeo | passou | Chrome sem janela em `file://`, 375, 768 e 1440 px, claro e escuro | imagens, 1 vídeo e o depurador com 21 passos. Largura do documento igual à da janela, nenhum texto abaixo de 4,5:1, 0 animações com movimento reduzido, console vazio, primeira parada legível sem JavaScript. O vídeo e dois prints mostram o programa parado no GDB | 2026-12-23 |
 | 13 | arquivos de comunidade | passou | `test -s` em cada um | nenhum faltando; `docs/primeiras-tarefas.md` com 6 tarefas | 2026-12-23 |
-| 14 | CI nos dois sistemas | passou | `./confere.sh tudo` em `macos-26` e `ubuntu-24.04` | `01 ok` a `05 ok` nos dois, na [execução 51252226912](https://github.com/edsuuu/debug-rust/actions/runs/51252226912) | 2026-12-23 |
+| 14 | CI nos dois sistemas | passou | `./confere.sh tudo` em `macos-26` e `ubuntu-24.04` | `01 ok` a `05 ok` nos dois, na [execução 51252226912](https://github.com/edsuuu/stepinto/actions/runs/51252226912) | 2026-12-23 |
 | 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
 | 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
 
@@ -51,9 +51,9 @@ Clone novo do commit `b5c99f6`, seguindo o README do começo, sem mexer no códi
 
 ### Defeito D7, corrigido
 
-Só afetava quem mantém: `scripts/vm-linux.sh sobe` não se recuperava depois de encontrar a porta 4100 ocupada por outro SSH.
+Só afetava quem mantém: `scripts/vm-linux.sh sobe` não se recuperava depois de encontrar a porta 4590 ocupada por outro SSH.
 
-1. Num clone com a VM no ar, deixe a porta 4100 ocupada.
+1. Num clone com a VM no ar, deixe a porta 4590 ocupada.
 2. Em outro clone, com a imagem em `.vm/`, rode `./scripts/vm-linux.sh sobe`. Ele sai 1, `o QEMU parou`, o que está certo.
 3. Pare a primeira VM e repita o `sobe` no segundo clone.
 
@@ -63,7 +63,7 @@ Agora o arquivo é apagado antes de cada boot. Com uma chave errada gravada de p
 
 ## LLDB da Apple e watchpoint em x86_64 (2026-12-23)
 
-A [primeira execução do CI](https://github.com/edsuuu/debug-rust/actions/runs/51249900881) foi também a primeira das sessões de LLDB com o programa vivo. As lições 01 a 05 mostram essa saída, e os `.lldb.esperado` saem dela.
+A [primeira execução do CI](https://github.com/edsuuu/stepinto/actions/runs/51249900881) foi também a primeira das sessões de LLDB com o programa vivo. As lições 01 a 05 mostram essa saída, e os `.lldb.esperado` saem dela.
 
 | Sessão | O que apareceu |
 |---|---|
@@ -92,7 +92,7 @@ No `ubuntu-24.04` o `watch balance` da lição 02 era criado e o `continue` segu
 
 Causa: em x86_64, para programa compilado com LLVM, o GDB 15 e o 17 tratam todo endereço depois da marca de epílogo como função que já desmontou o quadro (`amd64_stack_frame_destroyed_p_1`, `return pc > epilogue`), e o watchpoint de variável local é ignorado nesse estado. Aqui o compilador pôs o epílogo no meio da função. O `-l` vigia o endereço e não passa por essa conferência. A lição e o roteiro usam `watch -l balance`; o `.gdb.esperado` não mudou.
 
-Saídas: [primeiro experimento](https://github.com/edsuuu/debug-rust/actions/runs/51250343408), [passo a passo](https://github.com/edsuuu/debug-rust/actions/runs/51250683794), [epílogo](https://github.com/edsuuu/debug-rust/actions/runs/51251385518) e [teste do script no Mac](https://github.com/edsuuu/debug-rust/actions/runs/51252555195). As branches foram apagadas.
+Saídas: [primeiro experimento](https://github.com/edsuuu/stepinto/actions/runs/51250343408), [passo a passo](https://github.com/edsuuu/stepinto/actions/runs/51250683794), [epílogo](https://github.com/edsuuu/stepinto/actions/runs/51251385518) e [teste do script no Mac](https://github.com/edsuuu/stepinto/actions/runs/51252555195). As branches foram apagadas.
 
 Não testado: x86_64 fora de máquina virtual, GDB 13, 14 e 16, e as sessões digitadas à mão no LLDB da Apple.
 

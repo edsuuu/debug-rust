@@ -1,6 +1,6 @@
-# debug-rust
+# stepinto
 
-[![CI](https://github.com/edsuuu/debug-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/edsuuu/debug-rust/actions/workflows/ci.yml)
+[![CI](https://github.com/edsuuu/stepinto/actions/workflows/ci.yml/badge.svg)](https://github.com/edsuuu/stepinto/actions/workflows/ci.yml)
 
 Tutorial para achar bug em Rust com debugger, sem espalhar `println!`. São cinco programas quebrados de propósito. Em cada um você para o programa, olha os valores, acha a causa, conserta e confere.
 
@@ -8,9 +8,9 @@ Tutorial para achar bug em Rust com debugger, sem espalhar `println!`. São cinc
 
 > As sessões das lições 01 a 05 rodaram no LLDB (macOS) e no GDB (Linux) e mostram a saída real. A lição do VS Code ainda não foi executada: traz os passos, sem print. Veja [Limites conhecidos](#limites-conhecidos).
 
-[![GDB parado na linha 33: a Ana aparece duas vezes no mapa](site/img/01-totals.png)](https://edsuuu.github.io/debug-rust/)
+[![GDB parado na linha 33: a Ana aparece duas vezes no mapa](site/img/01-totals.png)](https://edsuuu.github.io/stepinto/)
 
-Na [página do projeto](https://edsuuu.github.io/debug-rust/) dá para avançar o primeiro exercício linha a linha, sem instalar nada.
+Na [página do projeto](https://edsuuu.github.io/stepinto/) dá para avançar o primeiro exercício linha a linha, sem instalar nada.
 
 ## Como começar
 

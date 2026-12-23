@@ -1,4 +1,4 @@
-# debug-rust
+# stepinto
 
 A hands-on tutorial for finding bugs in Rust with a debugger instead of sprinkling `println!`. You get programs that are broken on purpose: stop them, inspect the values, find the cause, fix it and check.
 

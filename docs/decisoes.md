@@ -1,4 +1,4 @@
-# debug-rust: decisões
+# stepinto: decisões
 
 Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alternativa das decisões de arquitetura estão na tabela de `docs/arquitetura.md`.
 

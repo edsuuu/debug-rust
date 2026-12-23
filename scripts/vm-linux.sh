@@ -6,7 +6,7 @@ IMAGE=ubuntu-26.04-server-cloudimg-arm64.img
 IMAGE_URL=https://cloud-images.ubuntu.com/releases/resolute/release-20261212
 IMAGE_SHA256=7fd0f52ad740e2ab1b174b3019eded655ed9334a5815098eb0e8c0056b9ee950
 PACKAGES="gdb git gcc libc6-dev rustup ca-certificates"
-PORT=4100
+PORT=4590
 BOOT_SECONDS=180
 POWEROFF_SECONDS=30
 
@@ -46,8 +46,8 @@ remote() {
 create_disk() {
     rm -rf .vm/chave .vm/chave.pub .vm/known_hosts .vm/semente
     mkdir .vm/semente &&
-        ssh-keygen -q -t ed25519 -N '' -C debug-rust-vm -f .vm/chave &&
-        printf 'instance-id: debug-rust\nlocal-hostname: debug-rust\n' >.vm/semente/meta-data &&
+        ssh-keygen -q -t ed25519 -N '' -C stepinto-vm -f .vm/chave &&
+        printf 'instance-id: stepinto\nlocal-hostname: stepinto\n' >.vm/semente/meta-data &&
         printf '#cloud-config\nssh_authorized_keys:\n  - %s\n' "$(cat .vm/chave.pub)" >.vm/semente/user-data &&
         hdiutil makehybrid -quiet -ov -iso -joliet -default-volume-name cidata -o .vm/semente.iso .vm/semente &&
         qemu-img create -q -f qcow2 -b "$IMAGE" -F qcow2 .vm/disco.qcow2 12G
@@ -133,7 +133,7 @@ stop_vm() {
 run_in_vm() {
     running_pid >/dev/null || die 2 "a VM não está no ar. Rode ./scripts/vm-linux.sh sobe"
     COPYFILE_DISABLE=1 tar --no-xattrs --exclude '^./target' --exclude '^./.vm' -cf - . | remote "
-        dir=\$(mktemp -d \"\$HOME/debug-rust-XXXXXX\") || exit 1
+        dir=\$(mktemp -d \"\$HOME/stepinto-XXXXXX\") || exit 1
         trap 'rm -rf \"\$dir\"' EXIT
         mkdir \"\$dir/arvore\" \"\$dir/tmp\" && tar -xf - -C \"\$dir/arvore\" && cd \"\$dir/arvore\" || exit 1
         export TMPDIR=\"\$dir/tmp\"

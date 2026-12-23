@@ -44,7 +44,7 @@ create_work_dir() {
     trap cleanup EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
-    work_dir=$(mktemp -d "${TMPDIR:-/tmp}/debug-rust-XXXXXX") || die "não consegui criar a pasta temporária"
+    work_dir=$(mktemp -d "${TMPDIR:-/tmp}/stepinto-XXXXXX") || die "não consegui criar a pasta temporária"
     work_dir=$(cd "$work_dir" && pwd -P)
 }
 

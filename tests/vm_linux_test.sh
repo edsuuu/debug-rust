@@ -1,13 +1,13 @@
 #!/bin/bash
-# Testa o vm-linux.sh numa cópia, sem baixar imagem: o QEMU é o real, com um disco vazio, na porta 4109.
+# Testa o vm-linux.sh numa cópia, sem baixar imagem: o QEMU é o real, com um disco vazio, na porta 4599.
 # O ssh é falso e roda o comando aqui mesmo. Boot do Ubuntu, preparo da VM e GDB não são testados.
 set -uo pipefail
 
 [ "$(uname -s)" = Darwin ] || { echo "NÃO EXECUTADO: a VM sobe a partir do macOS"; exit 3; }
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-temp=$(mktemp -d "${TMPDIR:-/tmp}/debug-rust-XXXXXX")
-repo="$temp/com espaco/dr"
+temp=$(mktemp -d "${TMPDIR:-/tmp}/stepinto-XXXXXX")
+repo="$temp/com espaco/copia"
 script=$repo/scripts/vm-linux.sh
 failures=0
 
@@ -21,7 +21,7 @@ mkdir -p "$temp/com espaco" "$temp/bin" "$temp/casa"
 git clone -q "$root" "$repo"
 mkdir -p "$repo/scripts" "$repo/target" "$repo/site/target"
 cp "$root/scripts/vm-linux.sh" "$script"
-sed -i '' -e 's/^PORT=.*/PORT=4109/' -e 's/^BOOT_SECONDS=.*/BOOT_SECONDS=5/' -e 's/^POWEROFF_SECONDS=.*/POWEROFF_SECONDS=1/' "$script"
+sed -i '' -e 's/^PORT=.*/PORT=4599/' -e 's/^BOOT_SECONDS=.*/BOOT_SECONDS=5/' -e 's/^POWEROFF_SECONDS=.*/POWEROFF_SECONDS=1/' "$script"
 touch "$repo/target/pesado" "$repo/site/target/fica"
 
 export FAKE_DIR=$temp
@@ -70,7 +70,7 @@ hash=$(shasum -a 256 "$image" | cut -d' ' -f1)
 sed -i '' "s/^IMAGE_SHA256=.*/IMAGE_SHA256=$hash/" "$script"
 
 touch "$temp/sem-ssh"
-nc -l 127.0.0.1 4109 >/dev/null 2>&1 &
+nc -l 127.0.0.1 4599 >/dev/null 2>&1 &
 busy_pid=$!
 sleep 1
 expect "porta ocupada" 1 "o QEMU parou" "$script" sobe
@@ -84,8 +84,8 @@ expect "o firmware executou" 0 "" grep -qa UEFI "$repo/.vm/serial.log"
 expect "sobe com a VM no ar aproveita a mesma" 0 "VM no ar" "$script" sobe
 expect "o pid não mudou" 0 "$pid" cat "$repo/.vm/qemu.pid"
 expect "toolchain do projeto foi pedido" 0 "rustup run $(sed -n 's/^channel = "\(.*\)"/\1/p' "$repo/rust-toolchain.toml")" cat "$temp/preparo"
-expect "escuta só em 127.0.0.1" 0 "$pid 127.0.0.1:4109" bash -c \
-    'lsof -nP -iTCP:4109 -sTCP:LISTEN | awk "NR > 1 { print \$2, \$9 }" | tr "\n" ";" | grep -x "[0-9]* 127.0.0.1:4109;"'
+expect "escuta só em 127.0.0.1" 0 "$pid 127.0.0.1:4599" bash -c \
+    'lsof -nP -iTCP:4599 -sTCP:LISTEN | awk "NR > 1 { print \$2, \$9 }" | tr "\n" ";" | grep -x "[0-9]* 127.0.0.1:4599;"'
 expect "semente do cloud-init" 0 "user-data" tar -tf "$repo/.vm/semente.iso"
 
 expect "código de saída do comando" 7 "" "$script" 'exit 7'

@@ -1,4 +1,4 @@
-# debug-rust: arquitetura
+# stepinto: arquitetura
 
 ## Desenho
 
@@ -22,7 +22,7 @@ O que mantém o tutorial verdadeiro: a sessão que a lição mostra é a mesma q
 
 | Caminho | Responsabilidade |
 |---|---|
-| `Cargo.toml`, `rust-toolchain.toml` | Um pacote `debug-rust`, edition 2024, toolchain `1.100.0`. Única dependência: `tokio` (só a 05 usa). |
+| `Cargo.toml`, `rust-toolchain.toml` | Um pacote `stepinto`, edition 2024, toolchain `1.100.0`. Única dependência: `tokio` (só a 05 usa). |
 | `src/bin/exNN_<nome>.rs` | Um exercício por arquivo. Lógica em funções puras (o núcleo), `main` só lê o dado e imprime (a borda), `#[cfg(test)]` no mesmo arquivo. O teste falha por causa do bug. |
 | `dados/` | Entrada dos exercícios, embutida com `include_str!` para o programa não depender do diretório atual. |
 | `licoes/NN-<tema>.md` | Sintoma, sessão passo a passo (bloco LLDB e bloco GDB), pergunta, conserto, como conferir, comandos novos. `00-preparo.md`, `06-vscode.md`, `cola.md`. |
@@ -32,7 +32,7 @@ O que mantém o tutorial verdadeiro: a sessão que a lição mostra é a mesma q
 | `solucoes/NN.patch` | O conserto como diff. Serve de gabarito e de prova no CI. |
 | `confere.sh` | Única ferramenta. Bash 3.2, sem `sudo`, sem `timeout`. |
 | `.vscode/launch.json`, `extensions.json` | Uma configuração por exercício e uma de anexar. |
-| `scripts/vm-linux.sh` | `sobe`, `para` e `'<comando>'`: VM Ubuntu arm64 no QEMU (`hvf`, sem janela, SSH em `127.0.0.1:4100`) para rodar o GDB a partir do Mac. Copia a árvore para dentro da VM por `tar` sobre SSH; a VM compila no disco dela. Imagem, disco e chave em `.vm/`, fora do Git. Ferramenta de quem mantém, não do leitor. |
+| `scripts/vm-linux.sh` | `sobe`, `para` e `'<comando>'`: VM Ubuntu arm64 no QEMU (`hvf`, sem janela, SSH em `127.0.0.1:4590`) para rodar o GDB a partir do Mac. Copia a árvore para dentro da VM por `tar` sobre SSH; a VM compila no disco dela. Imagem, disco e chave em `.vm/`, fora do Git. Ferramenta de quem mantém, não do leitor. |
 | `site/` | Página estática. `index.html`, `estilo.css`, `depurador.js`, `passos.js` (gravado, não se edita), `fontes/`, `img/`, `video/`. |
 | `docs/` | Objetivo, arquitetura, plano, decisões, validação, primeiras tarefas. |
 
@@ -199,7 +199,7 @@ O que a lição ensina: inteiros, comparações e campos de struct funcionam, po
 - Só anexa a processo que ele mesmo iniciou e mata só esse pid.
 - `tudo` nunca escreve na árvore de quem chama: copia o HEAD para uma pasta temporária, aplica o patch lá e apaga a pasta ao sair, inclusive no Ctrl-C.
 - Com o modo desenvolvedor desligado o script não inicia o LLDB com processo. Não provoca o pedido de senha do sistema.
-- A VM só escuta em `127.0.0.1:4100`, usa uma chave SSH gerada em `.vm/` e a imagem é conferida por sha256 antes de usar.
+- A VM só escuta em `127.0.0.1:4590`, usa uma chave SSH gerada em `.vm/` e a imagem é conferida por sha256 antes de usar.
 - Lição 00 no Linux: `kernel.yama.ptrace_scope=0` enfraquece uma proteção. A lição explica, oferece a saída sem mexer nisso (iniciar o programa por dentro do GDB) e mostra como voltar para `1`.
 - CI com `permissions: contents: read`; só o job de Pages recebe `pages: write` e `id-token: write`. Sem `curl | sh`.
 - `SECURITY.md` aponta o canal de relato privado do GitHub.

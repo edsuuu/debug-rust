@@ -2,26 +2,26 @@
 
 Cada critério de `docs/objetivo.md` com o comando e o que saiu. Só conta como "passou" o que foi executado.
 
-Máquina: macOS 27.2 ARM64, Rust 1.100.0, `lldb-2103.0.34.407`, com o modo desenvolvedor desligado. Linux: Ubuntu 26.04 ARM64 na VM de `scripts/vm-linux.sh` (QEMU 11.2, `hvf`), GDB 17.1.
+Máquina: macOS 27.2 ARM64, Rust 1.100.0, `lldb-2103.0.34.407`, com o modo desenvolvedor desligado. Linux: Ubuntu 26.04 ARM64 na VM de `scripts/vm-linux.sh` (QEMU 11.2, `hvf`), GDB 17.1. CI do GitHub: `macos-26` (ARM64, `lldb-2100.0.17.203`, modo desenvolvedor ligado) e `ubuntu-24.04` (x86_64, GDB 15.1).
 
-Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#validação-do-produto-pronto-2026-12-23): 11 critérios passaram, 5 seguem sem prova completa (1, 5, 10, 11 e 14) e nenhum falhou. O que falta depende do modo desenvolvedor, do CodeLLDB, da publicação e de um leitor que não conheça o projeto. A v1 não está provada no LLDB da Apple nem no VS Code.
+Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#validação-do-produto-pronto-2026-12-23): 14 critérios passaram, 2 seguem sem prova (10 e 11) e nenhum falhou. O que falta depende do CodeLLDB e de um leitor que não conheça o projeto. O LLDB da Apple e o CI foram provados depois, em [LLDB da Apple e watchpoint em x86_64](#lldb-da-apple-e-watchpoint-em-x86_64-2026-12-23). A v1 não está provada no VS Code.
 
 | # | Critério | Resultado | Comando | Saída resumida | Data |
 |---|---|---|---|---|---|
-| 1 | `ambiente` confere a máquina | não testado por inteiro | `./confere.sh ambiente` | Linux: saiu 0, tudo OK. Mac, com o modo desligado: saiu 1, `FALTA  modo desenvolvedor: sudo DevToolsSecurity -enable`. A saída 0 no Mac só foi vista com `DevToolsSecurity` falso | 2026-12-23 |
+| 1 | `ambiente` confere a máquina | passou | `./confere.sh ambiente` | Linux e Mac do CI, com o modo ligado: saiu 0, tudo OK. Mac com o modo desligado: saiu 1, `FALTA  modo desenvolvedor: sudo DevToolsSecurity -enable` | 2026-12-23 |
 | 2 | os 5 compilam sem erro nem aviso | passou | `cargo build --locked`, em clone novo | saiu 0, nenhum aviso | 2026-12-23 |
 | 3 | cada exercício falha antes e passa depois | passou | `./confere.sh NN` antes e depois do conserto | 01 a 05: saiu 1 no original e 0 consertado. A 01 foi consertada à mão pela lição; 02 a 05, com `solucoes/NN.patch` | 2026-12-23 |
 | 4 | resposta certa e errada | passou | `./confere.sh NN resposta VALOR` | 01 a 05: certa saiu 0, `errada` saiu 1 | 2026-12-23 |
-| 5 | roteiros de LLDB | não executado no LLDB da Apple | `./confere.sh roteiro NN` | Mac: saiu 3, `NÃO EXECUTADO (modo desenvolvedor desligado)`. Fora do critério, as sequências 01 a 05 rodaram no LLDB 21.1.8 do Ubuntu; a 04 com o frame 5, porque a pilha do lock no Linux é outra | 2026-12-23 |
+| 5 | roteiros de LLDB | passou | `./confere.sh tudo` e `bash tests/confere_test.sh` em `macos-26` | `01 ok` a `05 ok`; breakpoint em linha que nunca executa saiu com 1. No Mac local, com o modo desligado: 3, `NÃO EXECUTADO (modo desenvolvedor desligado)` | 2026-12-23 |
 | 6 | roteiros de GDB no Linux | passou | `./scripts/vm-linux.sh './confere.sh tudo'` | saiu 0, `01 ok` a `05 ok`; 04 e 05 repetidas três vezes, todas passaram | 2026-12-23 |
 | 7 | comandos da lição existem nos roteiros e o aviso bate | passou | `./confere.sh tudo`, `bash tests/confere_test.sh` | a parte estática passou nos 5; comando fora do roteiro, aviso sobrando e aviso faltando saem com 1 | 2026-12-23 |
-| 8 | `tudo` não altera a árvore | passou | `./confere.sh tudo` com árvore limpa, suja e com `kill -INT` no grupo | saiu 3, 3 e 130; `git status --porcelain`, `git diff` e `git stash list` iguais; nenhuma pasta temporária sobrando. A saída 0 só foi vista com debugger falso | 2026-12-23 |
+| 8 | `tudo` não altera a árvore | passou | `./confere.sh tudo` com árvore limpa, suja e com `kill -INT` no grupo | saiu 3, 3 e 130; `git status --porcelain`, `git diff` e `git stash list` iguais; nenhuma pasta temporária sobrando. A saída 0 saiu no CI, nos dois sistemas | 2026-12-23 |
 | 9 | nenhuma solução imprime | passou | `grep -E '^\+.*(println!\|dbg!)' solucoes/*.patch` | não devolveu nada | 2026-12-23 |
 | 10 | VS Code para no breakpoint | não executado | nenhum | CodeLLDB não instalado e modo desenvolvedor desligado; não existe `site/img/vscode-01.png`. Os prints do VS Code na página são só de editor e terminal, sem depuração pela interface | 2026-12-23 |
 | 11 | leitor que não viu o projeto termina a 01 | não executado | roteiro "Leitor zero", abaixo | quem percorreu já tinha lido o projeto, e a sessão de debugger não rodou | 2026-12-23 |
 | 12 | página completa, com 6 prints e 1 vídeo | passou | Chrome sem janela em `file://`, 375, 768 e 1440 px, claro e escuro | imagens, 1 vídeo e o depurador com 21 passos. Largura do documento igual à da janela, nenhum texto abaixo de 4,5:1, 0 animações com movimento reduzido, console vazio, primeira parada legível sem JavaScript. O vídeo e dois prints mostram o programa parado no GDB | 2026-12-23 |
 | 13 | arquivos de comunidade | passou | `test -s` em cada um | nenhum faltando; `docs/primeiras-tarefas.md` com 6 tarefas | 2026-12-23 |
-| 14 | CI nos dois sistemas | não executado | nenhum | nenhum workflow rodou. Sem `.lldb.esperado`, o job `lldb` sai com 3 e fica vermelho no primeiro push. O `gdb` tem os `.esperado`, mas eles foram gravados no GDB 17.1 ARM64 e o CI usa outra versão, em x86_64 | 2026-12-23 |
+| 14 | CI nos dois sistemas | passou | `./confere.sh tudo` em `macos-26` e `ubuntu-24.04` | `01 ok` a `05 ok` nos dois, na [execução 51252226912](https://github.com/edsuuu/debug-rust/actions/runs/51252226912) | 2026-12-23 |
 | 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
 | 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
 
@@ -58,6 +58,41 @@ D7, só afeta quem mantém: `scripts/vm-linux.sh sobe` não se recupera depois d
 3. Pare a primeira VM e repita o `sobe` no segundo clone.
 
 Esperado: a VM sobe. Obtido: depois de 180 s, `a VM não respondeu por SSH em 180 s`, em toda tentativa. No passo 2 o `ssh` já tinha gravado em `.vm/known_hosts` a chave do outro servidor, e a VM certa passa a ser recusada. Reproduzido duas vezes. Contorno: `./scripts/vm-linux.sh para`, apagar `.vm/known_hosts` e repetir.
+
+## LLDB da Apple e watchpoint em x86_64 (2026-12-23)
+
+A [primeira execução do CI](https://github.com/edsuuu/debug-rust/actions/runs/51249900881) foi também a primeira das sessões de LLDB com o programa vivo. As lições 01 a 05 mostram essa saída, e os `.lldb.esperado` saem dela.
+
+| Sessão | O que apareceu |
+|---|---|
+| 01, 01b | `fields`, `parsed`, as quatro chaves de `totals` e `ana = Some(30)`; `p totals.len()` dá `no member named 'len'` |
+| 02, 02b | 271 e 294 inocentes, depois um estorno; watchpoint de 1666 para 1650; a lista vai até o 1000 |
+| 03 | `render` é o frame 10 e mostra a seção vazia |
+| 04 | `ida` é a thread 2, `volta` a 3, `transfer` o frame 6 nas duas, saldos cruzados |
+| 05a | só `park`, nenhum `consumer` |
+| 05b | três paradas. `v rx.chan.inner` imprimiu cerca de 4 mil linhas de `RecursionError` do formatador do Rust antes da resposta. O roteiro agora pede só o `tx_count`, que vale 1 |
+
+### `watch balance` não parava em x86_64
+
+No `ubuntu-24.04` o `watch balance` da lição 02 era criado e o `continue` seguia até o próximo breakpoint, sem `Old value`. A suspeita era a máquina virtual não ter watchpoint de hardware. Não é isso.
+
+| Experimento | Resultado |
+|---|---|
+| Contar 100 escritas com o registrador de debug, por `perf_event_open`, sem GDB | 100 disparos em todas as máquinas, x86_64 e ARM64 |
+| `watch` numa variável local de um programa em C, com GDB, nas mesmas máquinas | para, com hardware |
+| `set debug infrun on` no exercício 02, x86_64 | o GDB registra `stopped by watchpoint` no endereço de `balance` e continua sem mostrar |
+| `maint info line-table` | o epílogo de `balances` está em `+357`, e a gravação em `balance`, em `+400` |
+| `watch movement.id`, gravado antes do epílogo, na mesma função | para |
+| `watch balance` no GDB 12.1, x86_64, mesmo código | para |
+| `watch balance` no GDB 15.1 e no 17.1 | x86_64 não para; ARM64 para |
+| `set can-use-hw-watchpoints 0` | x86_64 para; ARM64 falha com `Error evaluating expression for watchpoint 2` |
+| `watch -l balance` | para no GDB 12.1, 15.1 e 17.1 em x86_64, e no 15.1 e 17.1 em ARM64 |
+
+Causa: em x86_64, para programa compilado com LLVM, o GDB 15 e o 17 tratam todo endereço depois da marca de epílogo como função que já desmontou o quadro (`amd64_stack_frame_destroyed_p_1`, `return pc > epilogue`), e o watchpoint de variável local é ignorado nesse estado. Aqui o compilador pôs o epílogo no meio da função. O `-l` vigia o endereço e não passa por essa conferência. A lição e o roteiro usam `watch -l balance`; o `.gdb.esperado` não mudou.
+
+Saídas: [primeiro experimento](https://github.com/edsuuu/debug-rust/actions/runs/51250343408), [passo a passo](https://github.com/edsuuu/debug-rust/actions/runs/51250683794), [epílogo](https://github.com/edsuuu/debug-rust/actions/runs/51251385518) e [teste do script no Mac](https://github.com/edsuuu/debug-rust/actions/runs/51252555195). As branches foram apagadas.
+
+Não testado: x86_64 fora de máquina virtual, GDB 13, 14 e 16, e as sessões digitadas à mão no LLDB da Apple.
 
 ## Correção da reprova final (2026-12-23)
 
@@ -150,9 +185,8 @@ Os defeitos D1 a D6 foram reproduzidos nessa rodada e corrigidos depois.
 
 ## O que depende do dono
 
-- `sudo DevToolsSecurity -enable`: libera os critérios 1, 5 e, com as extensões, o 10. Confere também o número do frame da lição 04.
+- `sudo DevToolsSecurity -enable`: com as extensões, libera o critério 10.
 - Autorizar o download do CodeLLDB e do rust-analyzer: 10.
-- Publicar o repositório: 14.
 
 ## QA final (T8)
 

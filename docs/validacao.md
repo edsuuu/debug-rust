@@ -36,10 +36,26 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | Tutorial no Mac | `./confere.sh tudo` | 3, `NÃO EXECUTADO (modo desenvolvedor desligado)` |
 | Passos do depurador da página | `scripts/passos.py` rodado de novo na VM | os 54 iguais aos de `site/passos.js`, fora a ordem das chaves do `HashMap` |
 | Prints e vídeo | `node scripts/midia.mjs` | 8 prints e `ex01.mp4` (58 s) regravados e abertos um por um, o vídeo quadro a quadro de 4 em 4 s |
-| Página | Chrome sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, contraste mínimo 6,39:1, console vazio, 0 animações com movimento reduzido, primeira parada legível sem JavaScript |
+| Página | Chrome sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, console vazio, 0 animações com movimento reduzido, primeira parada legível sem JavaScript |
 | Teclado | Tab pela página inteira e Enter em `step` e `finish` | todo elemento da página com contorno; entra na linha 11 e volta para a 24. O foco dentro do vídeo é o do navegador |
 
 As telas estão em `docs/evidencias/design/`; as que terminam em `-dentro` mostram o depurador parado em `parse_line`. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
+
+### Revisão da página no celular (2026-12-23)
+
+A revisão independente achou o que a rodada acima não mediu: o contraste dos rótulos feitos com `::before` e a linha atual escondida atrás dos botões. `node tests/pagina_test.mjs` reproduziu os dois antes do conserto e agora sai 0.
+
+| O que | Antes | Agora |
+|---|---|---|
+| Linha amarela em 375x812 | linhas 15 a 18, 33 e 35 atrás da barra de botões, no todo ou em parte | à vista em todos os passos do teste, com e sem movimento |
+| Linha amarela em 1280x720 e 920x700 | 18 e 33 fora da tela; em 920x700, da 14 à 18 e a 33 | à vista, com os botões presos em cima |
+| Contraste mínimo, contando os `::before` | tema escuro 1,73:1 e claro 4,83:1, em `LLDB:` na linha "Entrar na função" | escuro 7,12:1 e claro 6,39:1 |
+| Faixa de "Entrar na função" em 375 px | dois retalhos amarelos soltos | um bloco só, nos dois temas |
+| Abrir a página | não rola | não rola |
+
+Tamanhos: 375x667, 375x812, 768x1024, 920x700, 1280x720 e 1440x900, sempre no Chrome. Refeitas as quatro telas de 375 px; as `-dentro` agora param na linha 17, sem rolagem à mão. Os prints e o vídeo da lição não usam o que mudou e não foram regravados.
+
+Rodados de novo depois do conserto: `bash tests/vm_linux_test.sh` 0, `bash tests/confere_test.sh` 0 no Mac e no Ubuntu (2 casos não executados em cada), `./confere.sh tudo` 3 no Mac (modo desenvolvedor desligado) e 0 no Ubuntu.
 
 ## Validação do produto pronto (2026-12-23)
 
@@ -205,6 +221,7 @@ Os defeitos D1 a D6 foram reproduzidos nessa rodada e corrigidos depois.
 
 - `sudo DevToolsSecurity -enable`: com as extensões, libera o critério 10.
 - Autorizar o download do CodeLLDB e do rust-analyzer: 10.
+- Publicar o nome novo, nesta ordem: renomear o repositório no GitHub, trocar o `origin` local, fazer o push e conferir se o repositório e a página respondem 200. Antes disso falham o `git clone`, os links das lições e o selo do CI.
 
 ## QA final (T8)
 

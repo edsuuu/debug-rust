@@ -10,5 +10,5 @@ continue
 print movement
 continue
 print movement
-watch balance
+watch -l balance
 continue

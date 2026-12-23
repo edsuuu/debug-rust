@@ -122,7 +122,7 @@
 <tr><th scope="row">Ver um valor</th><td data-rotulo="LLDB"><code>v nome</code></td><td data-rotulo="GDB"><code>print nome</code></td><td data-rotulo="VS Code">painel Variables</td></tr>
 <tr><th scope="row">Pilha de chamadas</th><td data-rotulo="LLDB"><code>bt</code></td><td data-rotulo="GDB"><code>backtrace</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
 <tr><th scope="row">Condicional</th><td data-rotulo="LLDB"><code>breakpoint modify -c 'id == 251' 1</code></td><td data-rotulo="GDB"><code>condition 1 id == 251</code></td><td data-rotulo="VS Code">Edit Breakpoint</td></tr>
-<tr><th scope="row">Vigiar uma variável</th><td data-rotulo="LLDB"><code>watchpoint set variable saldo</code></td><td data-rotulo="GDB"><code>watch saldo</code></td><td data-rotulo="VS Code">Break on Value Change</td></tr>
+<tr><th scope="row">Vigiar uma variável</th><td data-rotulo="LLDB"><code>watchpoint set variable saldo</code></td><td data-rotulo="GDB"><code>watch -l saldo</code></td><td data-rotulo="VS Code">Break on Value Change</td></tr>
 <tr><th scope="row">Parar no panic</th><td data-rotulo="LLDB"><code>breakpoint set --name rust_panic</code></td><td data-rotulo="GDB"><code>break std::panicking::rust_panic</code></td><td data-rotulo="VS Code">Add Function Breakpoint: <code>rust_panic</code></td></tr>
 <tr><th scope="row">Todas as threads</th><td data-rotulo="LLDB"><code>thread backtrace all</code></td><td data-rotulo="GDB"><code>thread apply all bt</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
 <tr><th scope="row">Anexar</th><td data-rotulo="LLDB"><code>rust-lldb -p PID</code></td><td data-rotulo="GDB"><code>rust-gdb -p PID</code></td><td data-rotulo="VS Code">configuração de attach</td></tr>

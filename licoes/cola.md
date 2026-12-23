@@ -12,7 +12,7 @@ Os comandos de LLDB e GDB são os dos roteiros em `roteiros/`, com os nomes dos 
 | Sair da função | `finish` | `finish` | Shift+F11 |
 | Ver um valor | `v line` | `print line` | painel Variables |
 | Condicional | `breakpoint modify -c 'movement.id == 251' 1` | `condition 1 movement.id == 251` | botão direito no breakpoint, **Edit Breakpoint**: `movement.id == 251` |
-| Watchpoint | `watchpoint set variable balance` | `watch balance` | botão direito na variável em Variables, **Break on Value Change** |
+| Watchpoint | `watchpoint set variable balance` | `watch -l balance` | botão direito na variável em Variables, **Break on Value Change** |
 | Pilha | `bt` | `bt` | painel Call Stack |
 | Ver outro frame | `frame select 10` | `frame function ex03_report::render` | clique no frame em Call Stack |
 | Todas as threads | `thread backtrace all` | `thread apply all bt` | painel Call Stack |

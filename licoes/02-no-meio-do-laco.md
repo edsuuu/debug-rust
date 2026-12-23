@@ -173,20 +173,20 @@ Siga enquanto o sinal combinar com `kind`: entrada soma, saída subtrai.
 ### Ver o saldo mudar
 
 ```
-(gdb) watch balance
+(gdb) watch -l balance
 (gdb) continue
 ```
 
 Saída:
 
 ```
-Hardware watchpoint 2: balance
+Hardware watchpoint 2: -location balance
 
 Old value = 1666
 New value = 1650
 ```
 
-`watch` para quando `balance` muda e mostra o valor antigo e o novo.
+`watch` para quando `balance` muda e mostra o valor antigo e o novo. O `-l` vigia o endereço da variável, e aqui ele faz falta: em x86_64, no GDB 15 e no 17, `watch balance` sem `-l` passa direto pela mudança, sem avisar. O GDB percebe a gravação, mas acha que a função já está terminando e descarta a parada. Não é defeito de máquina virtual: na mesma nuvem, o GDB 12 para sem o `-l`.
 
 ### Se a hipótese não der em nada: contar e listar
 
@@ -251,6 +251,6 @@ Antes do conserto ele termina com `02 ainda quebrado`; depois, com `02 corrigido
 | `breakpoint modify --ignore-count K N` | `ignore N K` | deixa passar as K primeiras vezes |
 | `breakpoint command add -o 'COMANDO' N` | `commands N` até `end` | roda comandos em cada parada |
 | `breakpoint modify --auto-continue true N` | `continue` dentro de `commands` | segue sozinho depois da parada |
-| `watchpoint set variable nome` | `watch nome` | para quando o valor muda |
+| `watchpoint set variable nome` | `watch -l nome` | para quando o valor muda |
 
 Próxima: [03, panic](03-panic.md).

@@ -43,7 +43,7 @@ As telas estão em `docs/evidencias/design/`; as que terminam em `-dentro` mostr
 
 ### Revisão da página no celular (2026-12-23)
 
-A revisão independente achou o que a rodada acima não mediu: o contraste dos rótulos feitos com `::before` e a linha atual escondida atrás dos botões. `node tests/pagina_test.mjs` reproduziu os dois antes do conserto e agora sai 0.
+A revisão independente achou o que a rodada acima não mediu: o contraste dos rótulos feitos com `::before` e a linha atual escondida atrás dos botões. `node tests/pagina_test.mjs` reproduziu os dois antes do conserto e depois saiu 0; em 24/12 ele deu lugar ao [teste no Playwright](#página-no-playwright-2026-12-24).
 
 | O que | Antes | Agora |
 |---|---|---|
@@ -65,6 +65,38 @@ Rodados de novo depois do conserto: `bash tests/vm_linux_test.sh` 0, `bash tests
 | Endereços | o repositório e <https://edsuuu.github.io/stepinto/> respondem 200, e o `git clone` do README funciona. O endereço antigo da página responde 404 |
 | Links e mídia | os links externos da página, dos dois READMEs e das lições respondem 200; os 8 prints e o vídeo carregam |
 | Página no ar | Chrome sem janela, 1440 e 375 px, claro e escuro: sem rolagem lateral e sem erro no console. O Tab chega ao rodapé |
+
+### Página no Playwright (2026-12-24)
+
+`npm test`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 252 casos passaram e nenhum falhou.
+
+| Motor | Casos | Passaram | Tempo, com 2 workers |
+|---|---|---|---|
+| Chromium | 84 | 84 | 4,0 min |
+| Firefox | 84 | 84 | 4,3 min |
+| WebKit | 84 | 84 | 4,1 min |
+
+O que os 84 casos de cada motor cobrem:
+
+| Casos | O que |
+|---|---|
+| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere três estados: aberta, dentro de `parse_line` e fim do programa |
+| 18 | o depurador nas seis larguras e em 375x667, 920x700 e 1280x720: os 54 passos, e uma ida e volta com movimento |
+| 4 | Tab chega a todo controle com o foco à vista, Enter entra e sai da função, os arquivos citados existem, a primeira parada aparece sem JavaScript |
+| 14 | a prova da conferência: cada um estraga a página aberta de um jeito (rolagem lateral, texto fora da tela, cortado, vazado, partido ou sobreposto, controle coberto, pequeno ou fora da tela, contraste do texto e do rótulo, movimento, imagem quebrada, linha atual atrás dos botões) e exige que o defeito apareça com o nome certo |
+
+Defeitos achados e corrigidos. A página de antes, no commit `f799f9b`, foi testada de novo para confirmar:
+
+- pelo teste: `println!` partido ao meio no design system, em 320 e 375 px;
+- só pelo olho, em 320 px: título em três linhas, `or_insert` partido no código e botões com o texto colado na borda.
+
+As telas de 320, 375, 768 e 1440 px foram olhadas nos dois temas, na página e no design system. As de `docs/evidencias/design/` foram refeitas, agora também em 320 px. Os prints e o vídeo publicados não usam o que mudou e não foram regravados.
+
+O CI ganhou o job `page`, no Ubuntu, e a página só é publicada se ele passar.
+
+Não testado: o job `page` no Linux, que depende do push; a página publicada com estes consertos; Safari, celular de verdade e leitor de tela. Para reduzir o risco do Linux, 33 casos rodaram no Chromium numa cópia da página com Verdana e Menlo, de largura parecida com as fontes de lá, e passaram.
+
+As lições são arquivos Markdown lidos no GitHub: o desenho delas é do GitHub e ficou fora deste teste.
 
 ## Validação do produto pronto (2026-12-23)
 

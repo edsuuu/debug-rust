@@ -63,6 +63,10 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-23 | A ideia da página é entrar na função: `parse_line` abre dentro da linha 23, que a chamou, e fecha no `finish`. Assinatura (`into` um degrau abaixo, na linha amarela) e símbolo (a seta) saem do mesmo comando. O depurador ganhou `step`, `finish` e pilha de chamadas, com 54 passos gravados no GDB. |
 | 2026-12-23 | Os prints e o vídeo saem de `scripts/midia.mjs`, no Chrome sem janela: a sessão roda num pseudoterminal de verdade e aparece embaixo do código, com as cores da página. A faixa amarela segue a linha que o GDB mostra. Antes saíam de uma janela do VS Code, que para de desenhar com a tela bloqueada e perdia texto quando o foco mudava. |
 | 2026-12-23 | O depurador da página rola até a linha atual, só o necessário, e a barra de botões fica presa também acima de 900 px. Sem prender a barra, em janela baixa (1280x720) a rolagem tiraria os botões da tela. `tests/pagina_test.mjs` cobra os dois; não entrou no CI, que só confere o tutorial. |
+| 2026-12-24 | O teste da página passou para o Playwright, em `tests/`, e substituiu `tests/pagina_test.mjs`: o que ele cobrava (linha atual à vista e contraste) está em `tests/page.spec.ts`, agora nos três motores. `@playwright/test` fica fixo em 1.66.1 e é a única dependência. A página só é publicada se ele passar. |
+| 2026-12-24 | A página não é servida por HTTP no teste: o Playwright responde com os arquivos do disco, sem porta e sem rede. |
+| 2026-12-24 | Exceções escritas no teste: link no meio de frase pode ter menos de 24 px de altura (é a exceção "inline" da WCAG 2.5.8); código e endereço podem quebrar em qualquer letra; a barra de botões passa por cima do código ao rolar, então cada texto precisa ficar descoberto em alguma altura da rolagem, não em todas. |
+| 2026-12-24 | `scripts/midia.mjs`, `scripts/passos.py` e os nomes em português de `site/` ficaram como estavam. A regra nova do programa (código em inglês, sem Node nem Python fora do Playwright) pede trocá-los, mas é outra tarefa. |
 
 ## Revisão do plano (2026-12-22)
 

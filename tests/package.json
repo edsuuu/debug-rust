@@ -1,0 +1,12 @@
+{
+  "name": "stepinto-page-tests",
+  "private": true,
+  "type": "module",
+  "description": "Teste da página de site/ no Chromium, no Firefox e no WebKit",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

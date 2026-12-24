@@ -52,7 +52,7 @@ O gabarito de cada exercício está em `solucoes/`.
 | 2 | uso errado ou ferramenta ausente |
 | 3 | nada falhou, mas alguma sessão de debugger não rodou |
 
-O teste do próprio script é `bash tests/confere_test.sh`. Ele roda no macOS e no Linux. O da página é `node tests/pagina_test.mjs`, com o Chrome sem janela: a linha amarela precisa ficar sempre à vista e o contraste, acima de 4,5:1.
+O teste do próprio script é `bash tests/confere_test.sh`. Ele roda no macOS e no Linux. O da página é `npm test`, em `tests/`: o Playwright abre a página no Chromium, no Firefox e no WebKit, de 320 a 1920 px, nos dois temas. O [guia de contribuição](CONTRIBUTING.md) mostra como instalar.
 
 No Mac, `scripts/vm-linux.sh` sobe uma VM Ubuntu 26.04 no QEMU para rodar o GDB. A imagem é baixada à mão: o primeiro `./scripts/vm-linux.sh sobe` mostra o comando.
 
@@ -72,7 +72,7 @@ O que ainda não foi testado. O comando e o resultado de cada item estão em [do
 - O GDB rodou no Ubuntu: 15.1 em x86_64 e 17.1 em ARM64, sempre em máquina virtual. Outras distribuições não foram testadas.
 - A lição 06 e a coluna VS Code da cola não foram conferidas na tela. O CodeLLDB e o rust-analyzer não foram instalados.
 - O vídeo e os prints da sessão de debugger são do GDB. Falta gravar o LLDB e a depuração pela interface do VS Code.
-- A página não foi testada no Safari, no Firefox nem com leitor de tela.
+- A página passa no WebKit do Playwright, o motor do Safari, mas não foi aberta no Safari, num celular de verdade nem com leitor de tela.
 - Ninguém que não conhecia o projeto seguiu este README do começo ao fim.
 - Windows fica fora da primeira versão.
 

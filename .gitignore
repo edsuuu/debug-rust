@@ -1,2 +1,5 @@
 target/
 .vm/
+tests/node_modules/
+tests/results/
+tests/.firefox/

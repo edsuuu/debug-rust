@@ -36,18 +36,18 @@
 <li data-linha="22"><span class="numero">22</span><code style="--recuo: 1"><b>for</b> line <b>in</b> csv.lines().skip(1) {</code></li>
 <li data-linha="23" class="breakpoint atual" aria-current="step"><span class="numero">23</span><code style="--recuo: 2"><b>let</b> parsed = parse_line(line);</code></li>
 <li class="dentro"><ol class="linhas" aria-label="Código de parse_line">
-<li data-linha="10"><span class="numero">10</span><code><b>fn</b> parse_line(line: &amp;str) -&gt; Line {</code></li>
+<li data-linha="10"><span class="numero">10</span><code><b>fn</b> parse_line(line: &amp;str) <span class="junto">-&gt; Line</span> {</code></li>
 <li data-linha="11"><span class="numero">11</span><code style="--recuo: 1"><b>if</b> line.starts_with('#') {</code></li>
 <li data-linha="12"><span class="numero">12</span><code style="--recuo: 2"><b>return</b> Line::Comment;</code></li>
 <li data-linha="13"><span class="numero">13</span><code style="--recuo: 1">}</code></li>
-<li data-linha="14"><span class="numero">14</span><code style="--recuo: 1"><b>let</b> fields: Vec&lt;&amp;str&gt; = line.split(';').collect();</code></li>
-<li data-linha="15"><span class="numero">15</span><code style="--recuo: 1"><b>let</b> amount = fields[0].parse().expect("valor do pedido não é inteiro");</code></li>
+<li data-linha="14"><span class="numero">14</span><code style="--recuo: 1"><b>let</b> fields: Vec&lt;&amp;str&gt; = line.split(';')<wbr>.collect();</code></li>
+<li data-linha="15"><span class="numero">15</span><code style="--recuo: 1"><b>let</b> amount = fields[0].parse()<wbr>.expect("valor do pedido não é inteiro");</code></li>
 <li data-linha="16"><span class="numero">16</span><code style="--recuo: 1"><b>let</b> customer = fields[1].to_string();</code></li>
 <li data-linha="17"><span class="numero">17</span><code style="--recuo: 1">Line::Order { amount, customer }</code></li>
 <li data-linha="18"><span class="numero">18</span><code>}</code></li>
 </ol></li>
 <li data-linha="24"><span class="numero">24</span><code style="--recuo: 2"><b>if</b> <b>let</b> Line::Order { amount, customer } = parsed {</code></li>
-<li data-linha="25"><span class="numero">25</span><code style="--recuo: 3">*totals.entry(customer).or_insert(0) += amount;</code></li>
+<li data-linha="25"><span class="numero">25</span><code style="--recuo: 3">*totals.entry(customer)<wbr>.or_insert(0) += amount;</code></li>
 <li data-linha="26"><span class="numero">26</span><code style="--recuo: 2">}</code></li>
 <li data-linha="27"><span class="numero">27</span><code style="--recuo: 1">}</code></li>
 <li data-linha="28"><span class="numero">28</span><code style="--recuo: 1">totals</code></li>
@@ -114,6 +114,7 @@
 </ol>
 </div>
 </div>
+<p>Cada print abre em tamanho real.</p>
 <div class="galeria">
 <figure><a href="img/01-sintoma.png"><img src="img/01-sintoma.png" width="1100" height="720" loading="lazy" alt="Código de ex01_orders.rs e o terminal mostrando Total da Ana: 30"></a><figcaption>Exercício 01: o certo é 50.</figcaption></figure>
 <div class="pilha">
@@ -140,9 +141,9 @@
 <tr><th scope="row">Sair da função</th><td data-rotulo="LLDB"><code>finish</code></td><td data-rotulo="GDB"><code>finish</code></td><td data-rotulo="VS Code"><code>Shift+F11</code></td></tr>
 <tr><th scope="row">Ver um valor</th><td data-rotulo="LLDB"><code>v nome</code></td><td data-rotulo="GDB"><code>print nome</code></td><td data-rotulo="VS Code">painel Variables</td></tr>
 <tr><th scope="row">Pilha de chamadas</th><td data-rotulo="LLDB"><code>bt</code></td><td data-rotulo="GDB"><code>backtrace</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
-<tr><th scope="row">Condicional</th><td data-rotulo="LLDB"><code>breakpoint modify -c 'id == 251' 1</code></td><td data-rotulo="GDB"><code>condition 1 id == 251</code></td><td data-rotulo="VS Code">Edit Breakpoint</td></tr>
+<tr><th scope="row">Condicional</th><td data-rotulo="LLDB"><code>breakpoint modify <span class="junto">-c 'id == 251' 1</span></code></td><td data-rotulo="GDB"><code>condition 1 id == 251</code></td><td data-rotulo="VS Code">Edit Breakpoint</td></tr>
 <tr><th scope="row">Vigiar uma variável</th><td data-rotulo="LLDB"><code>watchpoint set variable saldo</code></td><td data-rotulo="GDB"><code>watch -l saldo</code></td><td data-rotulo="VS Code">Break on Value Change</td></tr>
-<tr><th scope="row">Parar no panic</th><td data-rotulo="LLDB"><code>breakpoint set --name rust_panic</code></td><td data-rotulo="GDB"><code>break std::panicking::rust_panic</code></td><td data-rotulo="VS Code">Add Function Breakpoint: <code>rust_panic</code></td></tr>
+<tr><th scope="row">Parar no panic</th><td data-rotulo="LLDB"><code>breakpoint set <span class="junto">--name rust_panic</span></code></td><td data-rotulo="GDB"><code>break std::panicking::rust_panic</code></td><td data-rotulo="VS Code">Add Function Breakpoint: <code>rust_panic</code></td></tr>
 <tr><th scope="row">Todas as threads</th><td data-rotulo="LLDB"><code>thread backtrace all</code></td><td data-rotulo="GDB"><code>thread apply all bt</code></td><td data-rotulo="VS Code">painel Call Stack</td></tr>
 <tr><th scope="row">Anexar</th><td data-rotulo="LLDB"><code>rust-lldb -p PID</code></td><td data-rotulo="GDB"><code>rust-gdb -p PID</code></td><td data-rotulo="VS Code">configuração de attach</td></tr>
 </tbody>
@@ -155,7 +156,7 @@
 <p>Você precisa do Rust instalado pelo <a href="https://rustup.rs">rustup</a> e do LLDB no macOS ou do GDB no Linux.</p>
 <p>Conserte o que aparecer como <code>FALTA</code> e abra a <a href="https://github.com/edsuuu/stepinto/blob/main/licoes/01-valor-errado.md">lição 01</a>.</p>
 </div>
-<pre class="terminal" data-theme="dark" tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/stepinto
+<pre class="terminal" data-theme="dark" tabindex="0" aria-label="Comandos para começar"><code>git clone <span>https://github.com/edsuuu/<wbr>stepinto</span>
 cd stepinto
 ./confere.sh ambiente</code></pre>
 </div>

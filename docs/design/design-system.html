@@ -4,111 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>stepinto: design system</title>
-<link rel="stylesheet" href="../../site/estilo.css">
-<script src="../../site/passos.js" defer></script>
-<script src="../../site/depurador.js" defer></script>
+<link rel="icon" href="../../site/symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../site/style.css">
 <style>
-.par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--e4); }
-.amostras { background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: var(--raio-2); padding: var(--e4); }
-.amostras h3 { margin: 0 0 var(--e3); }
-.amostras p { display: flex; align-items: center; gap: var(--e3); margin: 0 0 var(--e2); }
-.amostras span { width: 32px; height: 32px; border: 1px solid var(--borda); }
-.assinatura { align-items: center; }
-.assinatura .marca { font-size: var(--t3); padding-bottom: .42em; }
-.fileira { display: flex; flex-wrap: wrap; gap: var(--e4); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; max-width: 960px; margin-bottom: 12px; }
+.swatches { padding: 16px; background: var(--background); color: var(--text); border: 1px solid var(--rule); }
+.swatches ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.swatches li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 36px; }
+.swatches li span { width: 28px; height: 28px; border: 1px solid var(--muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.sample { margin-bottom: 12px; overflow-x: clip; }
+h3 { font-weight: 600; }
 </style>
 </head>
 <body>
-<main>
-<div class="abertura faixa">
-<h1>Design system</h1>
-<p>A página é um editor parado numa linha. O amarelo é a linha atual: marca onde a execução está, o que mudou, a ação principal e a faixa do fim. O vermelho só aparece em breakpoint. Os valores ficam em <code>site/estilo.css</code>; esta página só mostra as peças funcionando e não é publicada.</p>
-</div>
-<section class="secao faixa"><h2>Assinatura e símbolo</h2><p>Os dois saem do comando <code>step</code>. Na assinatura, <code>into</code> desce um degrau e cai na linha atual, como a execução ao entrar na função. O símbolo é a mesma seta que liga a linha 23 ao corpo de <code>parse_line</code>. O nome é sempre <code>stepinto</code>, em minúsculas.</p>
-<div class="fileira assinatura"><span class="marca">step<span>into</span></span><img src="../../site/simbolo.svg" width="96" height="96" alt="Símbolo: seta que desce e entra"><img src="../../site/simbolo.svg" width="32" height="32" alt="O símbolo a 32 px"><img src="../../site/simbolo.svg" width="16" height="16" alt="O símbolo a 16 px"></div></section>
-<section class="secao faixa"><h2>Cores</h2><div class="par"><div class="amostras" data-theme="dark"><h3>Escuro</h3><p><span style="background: var(--fundo)"></span><code>--fundo</code></p><p><span style="background: var(--superficie)"></span><code>--superficie</code></p><p><span style="background: var(--borda)"></span><code>--borda</code></p><p><span style="background: var(--texto)"></span><code>--texto</code></p><p><span style="background: var(--texto-fraco)"></span><code>--texto-fraco</code></p><p><span style="background: var(--contorno)"></span><code>--contorno</code></p><p><span style="background: var(--amarelo)"></span><code>--amarelo</code></p><p><span style="background: var(--breakpoint)"></span><code>--breakpoint</code></p></div><div class="amostras" data-theme="light"><h3>Claro</h3><p><span style="background: var(--fundo)"></span><code>--fundo</code></p><p><span style="background: var(--superficie)"></span><code>--superficie</code></p><p><span style="background: var(--borda)"></span><code>--borda</code></p><p><span style="background: var(--texto)"></span><code>--texto</code></p><p><span style="background: var(--texto-fraco)"></span><code>--texto-fraco</code></p><p><span style="background: var(--contorno)"></span><code>--contorno</code></p><p><span style="background: var(--amarelo)"></span><code>--amarelo</code></p><p><span style="background: var(--breakpoint)"></span><code>--breakpoint</code></p></div></div></section>
-<section class="secao faixa"><h2>Tipografia</h2>
-<p>Título em Martian Mono, largura 75%, peso 700 ou 800. Texto na fonte do sistema. Código em monoespaçada do sistema.</p>
-<p style="font: 800 var(--t4)/1.08 var(--fonte-titulo); font-stretch: 75%">println!</p>
-<p style="font: 700 var(--t3)/1.2 var(--fonte-titulo); font-stretch: 75%">Pare na linha e olhe o valor</p>
-<p style="font-size: var(--t2)">Pare na linha e olhe o valor</p>
-<p>Pare na linha e olhe o valor, com <a href="#botoes">um link</a> e <code>v totals</code>.</p></section>
-<section class="secao faixa" id="botoes"><h2>Botões</h2><p>Passe o mouse e use Tab para ver os outros estados. Sem ação, o botão usa <code>aria-disabled</code> e continua recebendo foco.</p>
-<div class="fileira"><button class="botao" type="button">Principal</button><button class="botao botao-linha" type="button">Secundário</button><button class="botao botao-linha" type="button" aria-disabled="true">Sem ação</button></div></section>
-<section class="secao faixa"><h2>Depurador</h2><p><code>step</code> na linha 23 abre <code>parse_line</code> dentro da linha que a chamou, em 280 ms; <code>finish</code> fecha. A faixa desliza da linha anterior para a nova em 240 ms. O valor que mudou pisca e fica amarelo até o próximo passo. Com movimento reduzido, só troca. Se a linha nova está fora da tela, a página rola só até ela aparecer, depois que <code>parse_line</code> termina de abrir. Os botões ficam presos: em cima acima de 900 px, embaixo no resto.</p>
-<section class="depurador" data-theme="dark" aria-label="Depurador do exercício 01">
-<div class="depurador-topo"><code>src/bin/ex01_orders.rs</code><p id="situacao" role="status">Parado na linha 23. Passo 1 de 54.</p></div>
-<ol class="linhas">
-<li data-linha="20"><span class="numero">20</span><code><b>fn</b> group_by_customer(csv: &amp;str) -&gt; HashMap&lt;String, u32&gt; {</code></li>
-<li data-linha="21"><span class="numero">21</span><code style="--recuo: 1"><b>let</b> <b>mut</b> totals = HashMap::new();</code></li>
-<li data-linha="22"><span class="numero">22</span><code style="--recuo: 1"><b>for</b> line <b>in</b> csv.lines().skip(1) {</code></li>
-<li data-linha="23" class="breakpoint atual" aria-current="step"><span class="numero">23</span><code style="--recuo: 2"><b>let</b> parsed = parse_line(line);</code></li>
-<li class="dentro"><ol class="linhas" aria-label="Código de parse_line">
-<li data-linha="10"><span class="numero">10</span><code><b>fn</b> parse_line(line: &amp;str) -&gt; Line {</code></li>
-<li data-linha="11"><span class="numero">11</span><code style="--recuo: 1"><b>if</b> line.starts_with('#') {</code></li>
-<li data-linha="12"><span class="numero">12</span><code style="--recuo: 2"><b>return</b> Line::Comment;</code></li>
-<li data-linha="13"><span class="numero">13</span><code style="--recuo: 1">}</code></li>
-<li data-linha="14"><span class="numero">14</span><code style="--recuo: 1"><b>let</b> fields: Vec&lt;&amp;str&gt; = line.split(';').collect();</code></li>
-<li data-linha="15"><span class="numero">15</span><code style="--recuo: 1"><b>let</b> amount = fields[0].parse().expect("valor do pedido não é inteiro");</code></li>
-<li data-linha="16"><span class="numero">16</span><code style="--recuo: 1"><b>let</b> customer = fields[1].to_string();</code></li>
-<li data-linha="17"><span class="numero">17</span><code style="--recuo: 1">Line::Order { amount, customer }</code></li>
-<li data-linha="18"><span class="numero">18</span><code>}</code></li>
-</ol></li>
-<li data-linha="24"><span class="numero">24</span><code style="--recuo: 2"><b>if</b> <b>let</b> Line::Order { amount, customer } = parsed {</code></li>
-<li data-linha="25"><span class="numero">25</span><code style="--recuo: 3">*totals.entry(customer).or_insert(0) += amount;</code></li>
-<li data-linha="26"><span class="numero">26</span><code style="--recuo: 2">}</code></li>
-<li data-linha="27"><span class="numero">27</span><code style="--recuo: 1">}</code></li>
-<li data-linha="28"><span class="numero">28</span><code style="--recuo: 1">totals</code></li>
-<li data-linha="29"><span class="numero">29</span><code>}</code></li>
-<li data-linha="30"><span class="numero">30</span><code></code></li>
-<li data-linha="31"><span class="numero">31</span><code><b>fn</b> main() {</code></li>
-<li data-linha="32"><span class="numero">32</span><code style="--recuo: 1"><b>let</b> totals = group_by_customer(ORDERS);</code></li>
-<li data-linha="33" class="breakpoint"><span class="numero">33</span><code style="--recuo: 1"><b>let</b> ana = totals.get("Ana").copied();</code></li>
-<li data-linha="34"><span class="numero">34</span><code style="--recuo: 1">println!("Total da Ana: {}", ana.unwrap_or(0));</code></li>
-<li data-linha="35"><span class="numero">35</span><code>}</code></li>
+<a class="skip" href="#cores">Pular para as cores</a>
+<main class="file">
+<h1 class="line"><img class="number" src="../../site/symbol.svg" alt=""><span><span class="slashes" aria-hidden="true">// </span>stepinto: design system</span></h1>
+<p class="line prose"><span class="number" aria-hidden="true">2</span><span>A página é um arquivo aberto no debugger. Cada função chamada abre um degrau adentro e o recuo é a pilha de chamadas.</span></p>
+<p class="line prose"><span class="number" aria-hidden="true">3</span><span>O amarelo marca onde a execução está e o próximo passo sugerido. O vermelho é só de breakpoint e de panic.</span></p>
+<p class="line prose"><span class="number" aria-hidden="true">4</span><span>Os valores moram em <code>site/style.css</code>. Aqui as peças só aparecem funcionando, e esta página não é publicada.</span></p>
+<p class="line"><span class="number" aria-hidden="true">5</span><code><b>fn</b> main() {</code></p>
+<p class="line call" id="ex01" tabindex="-1"><span class="number" aria-hidden="true">6</span><code>ex01_orders();</code><span class="comment">valores gravados no GDB 17.1; a linha amarela ainda não executou</span></p>
+<div class="frame" id="program">
+<a class="guide" href="#ex01" title="Voltar para a página" aria-label="Voltar para a página"></a>
+<ol aria-label="src/bin/ex01_orders.rs">
+<li class="line" data-line="31"><span class="number">31</span><code><b>fn</b> main() {</code></li>
+<li class="line" data-line="32" id="line-32" tabindex="-1" style="--indent: 1"><span class="number">32</span><code><b>let</b> totals = group_by_customer(ORDERS);</code></li>
+<li class="frame" data-function="group_by_customer">
+<a class="guide" href="#line-32" title="Voltar para main" aria-label="Voltar para main"></a>
+<ol aria-label="Código de group_by_customer">
+<li class="line" data-line="20"><span class="number">20</span><code><b>fn</b> group_by_customer(csv: &amp;str) -&gt; HashMap&lt;String, u32&gt; {</code></li>
+<li class="line" data-line="21" style="--indent: 1"><span class="number">21</span><code><b>let</b> <b>mut</b> totals = HashMap::new();</code></li>
+<li class="line" data-line="22" style="--indent: 1"><span class="number">22</span><code><b>for</b> line <b>in</b> csv.lines().skip(1) {</code></li>
+<li class="line current" data-line="23" id="line-23" tabindex="-1" aria-current="step" style="--indent: 2"><span class="number breakpoint"><span class="unseen">breakpoint</span>23</span><code><b>let</b> parsed = parse_line(line);</code><span class="values"><span>line: "30;Ana"</span><span>totals: HashMap(size=0)</span><span>parsed: sem valor</span></span></li>
+<li class="frame" data-function="parse_line">
+<a class="guide" href="#line-23" title="Voltar para group_by_customer" aria-label="Voltar para group_by_customer"></a>
+<ol aria-label="Código de parse_line">
+<li class="line" data-line="10"><span class="number">10</span><code><b>fn</b> parse_line(line: &amp;str) -&gt; Line {</code></li>
+<li class="line" data-line="11" style="--indent: 1"><span class="number">11</span><code><b>if</b> line.starts_with('#') {</code></li>
+<li class="line" data-line="12" style="--indent: 2"><span class="number">12</span><code><b>return</b> Line::Comment;</code></li>
+<li class="line" data-line="13" style="--indent: 1"><span class="number">13</span><code>}</code></li>
+<li class="line" data-line="14" style="--indent: 1"><span class="number">14</span><code><b>let</b> fields: Vec&lt;&amp;str&gt; = line.split(';')<wbr>.collect();</code></li>
+<li class="line" data-line="15" style="--indent: 1"><span class="number">15</span><code><b>let</b> amount = fields[0].parse()<wbr>.expect("valor do pedido não é inteiro");</code></li>
+<li class="line" data-line="16" style="--indent: 1"><span class="number">16</span><code><b>let</b> customer = fields[1].to_string();</code></li>
+<li class="line" data-line="17" style="--indent: 1"><span class="number">17</span><code>Line::Order { amount, customer }</code></li>
+<li class="line" data-line="18"><span class="number">18</span><code>}</code></li>
 </ol>
-<div class="painel">
-<h2>Pilha de chamadas</h2>
-<ol class="pilha-chamadas" id="pilha">
-<li><span>main</span> linha 32</li>
-<li><span>group_by_customer</span> linha 23</li>
+</li>
+<li class="line" data-line="24" style="--indent: 2"><span class="number">24</span><code><b>if</b> <b>let</b> Line::Order { amount, customer } = parsed {</code></li>
+<li class="line" data-line="25" style="--indent: 3"><span class="number">25</span><code>*totals.entry(customer)<wbr>.or_insert(0) += amount;</code></li>
+<li class="line" data-line="26" style="--indent: 2"><span class="number">26</span><code>}</code></li>
+<li class="line" data-line="27" style="--indent: 1"><span class="number">27</span><code>}</code></li>
+<li class="line" data-line="28" style="--indent: 1"><span class="number">28</span><code>totals</code></li>
+<li class="line" data-line="29"><span class="number">29</span><code>}</code></li>
 </ol>
-<h2>Variáveis de <span id="funcao">group_by_customer</span></h2>
-<dl id="valores">
-<div><dt>line</dt><dd>"30;Ana"</dd></div>
-<div><dt>parsed</dt><dd class="ausente">sem valor nesta linha</dd></div>
-<div><dt>amount</dt><dd class="ausente">sem valor nesta linha</dd></div>
-<div><dt>customer</dt><dd class="ausente">sem valor nesta linha</dd></div>
-<div><dt>totals</dt><dd>HashMap(size=0)</dd></div>
-</dl>
-<h2>Saída do programa</h2>
-<samp id="saida">nada ainda</samp>
+</li>
+<li class="line" data-line="33" style="--indent: 1"><span class="number breakpoint"><span class="unseen">breakpoint</span>33</span><code><b>let</b> ana = totals.get("Ana").copied();</code></li>
+<li class="line" data-line="34" style="--indent: 1"><span class="number">34</span><code>println!("Total da Ana: {}", ana.unwrap_or(0));</code></li>
+<li class="line" data-line="35"><span class="number">35</span><code>}</code></li>
+</ol>
 </div>
-<div class="controles" hidden>
-<button class="botao" type="button" id="entrar"><svg viewBox="2 0 13 14" aria-hidden="true"><path d="M3 0h3v8h3V5l5 4.5L9 14v-3H3z"/></svg>Entrar na função <code>step</code></button>
-<button class="botao botao-linha" type="button" id="proxima"><span>Próxima linha</span> <code>next</code></button>
-<button class="botao botao-linha" type="button" id="sair">Sair da função <code>finish</code></button>
-<button class="botao botao-linha" type="button" id="continuar">Até o breakpoint <code>continue</code></button>
-<button class="botao botao-linha" type="button" id="voltar">Voltar</button>
-</div>
-</section></section>
-<section class="secao faixa"><h2>Lista de lições</h2><ol class="licoes">
-<li><span class="licao-numero">01</span><a href="https://github.com/edsuuu/stepinto/blob/main/licoes/01-valor-errado.md">Valor errado</a><samp>Total da Ana: 30</samp><p>O certo é 50. Breakpoint, passo a passo e leitura de String, Vec, HashMap, Option e enum.</p></li>
-<li><span class="licao-numero">03</span><a href="https://github.com/edsuuu/stepinto/blob/main/licoes/03-panic.md">Panic</a><samp>called `Option::unwrap()` on a `None` value</samp><p>A mensagem diz a linha, não a seção. Parar no panic, ler a pilha e subir de frame.</p></li>
-</ol></section>
-<section class="secao faixa"><h2>Tabela</h2><table class="empilha"><caption>Tabela. Abaixo de 640 px cada linha vira um bloco.</caption><thead><tr><th scope="col">Ação</th><th scope="col">LLDB</th><th scope="col">GDB</th><th scope="col">VS Code</th></tr></thead><tbody><tr><th scope="row">Parar numa linha</th><td data-rotulo="LLDB"><code>b arquivo.rs:23</code></td><td data-rotulo="GDB"><code>break arquivo.rs:23</code></td><td data-rotulo="VS Code"><code>F9</code></td></tr><tr><th scope="row">Iniciar e continuar</th><td data-rotulo="LLDB"><code>run</code>, <code>continue</code></td><td data-rotulo="GDB"><code>run</code>, <code>continue</code></td><td data-rotulo="VS Code"><code>F5</code></td></tr><tr><th scope="row">Andar sem entrar</th><td data-rotulo="LLDB"><code>next</code></td><td data-rotulo="GDB"><code>next</code></td><td data-rotulo="VS Code"><code>F10</code></td></tr></tbody></table></section>
-<section class="comecar" id="comecar" aria-labelledby="t-comecar">
-<div class="faixa">
-<div>
-<h2 id="t-comecar">Comece pelo exercício 01</h2>
-<p>Você precisa do Rust instalado pelo <a href="https://rustup.rs">rustup</a> e do LLDB no macOS ou do GDB no Linux.</p>
-<p>Conserte o que aparecer como <code>FALTA</code> e abra a <a href="https://github.com/edsuuu/stepinto/blob/main/licoes/01-valor-errado.md">lição 01</a>.</p>
-</div>
-<pre class="terminal" data-theme="dark" tabindex="0" aria-label="Comandos para começar"><code>git clone https://github.com/edsuuu/stepinto
-cd stepinto
-./confere.sh ambiente</code></pre>
+<section class="dock" aria-label="Controles do depurador" hidden>
+<p id="status" role="status">Parado na linha 23. Passo 1 de 54.</p>
+<p class="output">Saída do programa: <samp id="output">nada ainda</samp></p>
+<div class="buttons">
+<button class="button is-primary" type="button" id="enter">Entrar na função <code>step</code></button>
+<button class="button" type="button" id="next"><span>Próxima linha</span> <code>next</code></button>
+<button class="button" type="button" id="leave">Sair da função <code>finish</code></button>
+<button class="button" type="button" id="continue"><span>Continuar</span> <code>continue</code></button>
 </div>
 </section>
+<details open>
+<summary class="line call" id="cores"><span class="number" aria-hidden="true">7</span><h2><code>cores();</code></h2><span class="comment">dez papéis, claro e escuro</span></summary>
+<div class="frame">
+<a class="guide" href="#cores" title="Voltar para cores()" aria-label="Voltar para cores()"></a>
+<p class="line prose"><span>O escuro é o padrão. No claro, o amarelo dá 1,31:1 contra o fundo, então a faixa, a guia ativa e o botão levam contorno em <code>--current-edge</code>. Sobre a faixa, o ponto de breakpoint é <code>#c4262b</code> nos dois temas (4,05:1) e o contorno de foco usa <code>--on-current</code>.</span></p>
+<div class="pair"><div class="swatches" data-theme="dark"><h3>Escuro</h3><ul><li><span style="background: var(--background)"></span><code>--background</code> fundo</li><li><span style="background: var(--text)"></span><code>--text</code> texto</li><li><span style="background: var(--muted)"></span><code>--muted</code> texto suave</li><li><span style="background: var(--accent)"></span><code>--accent</code> destaque</li><li><span style="background: var(--on-accent)"></span><code>--on-accent</code> sobre o destaque</li><li><span style="background: var(--rule)"></span><code>--rule</code> linha</li><li><span style="background: var(--current)"></span><code>--current</code> linha atual</li><li><span style="background: var(--on-current)"></span><code>--on-current</code> sobre a linha atual</li><li><span style="background: var(--breakpoint)"></span><code>--breakpoint</code> breakpoint</li><li><span style="background: var(--panic)"></span><code>--panic</code> panic</li></ul></div><div class="swatches" data-theme="light"><h3>Claro</h3><ul><li><span style="background: var(--background)"></span><code>--background</code> fundo</li><li><span style="background: var(--text)"></span><code>--text</code> texto</li><li><span style="background: var(--muted)"></span><code>--muted</code> texto suave</li><li><span style="background: var(--accent)"></span><code>--accent</code> destaque</li><li><span style="background: var(--on-accent)"></span><code>--on-accent</code> sobre o destaque</li><li><span style="background: var(--rule)"></span><code>--rule</code> linha</li><li><span style="background: var(--current)"></span><code>--current</code> linha atual</li><li><span style="background: var(--on-current)"></span><code>--on-current</code> sobre a linha atual</li><li><span style="background: var(--breakpoint)"></span><code>--breakpoint</code> breakpoint</li><li><span style="background: var(--panic)"></span><code>--panic</code> panic</li></ul></div></div>
+</div>
+</details>
+<details open>
+<summary class="line call" id="letra"><span class="number" aria-hidden="true">8</span><h2><code>letra();</code></h2><span class="comment">uma família para o código, a do sistema para o texto</span></summary>
+<div class="frame">
+<a class="guide" href="#letra" title="Voltar para letra()" aria-label="Voltar para letra()"></a>
+<p class="line"><code><b>fn</b> parse_line(line: &amp;str) -&gt; Line {</code></p>
+<p class="line prose"><span>Código em Martian Mono, largura 75%, 15 px sobre linha de 24 px, pesos 400 e 700. Palavra reservada em 700. Não há outra cor de sintaxe.</span></p>
+<p class="line prose"><span>O título tem 20 px e é o comentário da linha 1. O texto usa a fonte do sistema em 16 px, com <a href="#letra">link sublinhado</a> e <code>código</code> no meio da frase.</span></p>
+<p class="line prose"><span>Até 767 px o código cai para 13 px sobre 20. De 1680 px em diante sobe para 18 px sobre 28.</span></p>
+
+</div>
+</details>
+<details open>
+<summary class="line call" id="linha"><span class="number" aria-hidden="true">9</span><h2><code>linha_de_codigo();</code></h2><span class="comment">normal, executada, atual e com breakpoint</span></summary>
+<div class="frame">
+<a class="guide" href="#linha" title="Voltar para linha_de_codigo()" aria-label="Voltar para linha_de_codigo()"></a>
+<ol class="sample" aria-label="Estados da linha de código">
+<li class="line"><span class="number">21</span><code>linha normal</code></li>
+<li class="line is-done"><span class="number">22</span><code>já executada nesta volta</code></li>
+<li class="line"><span class="number breakpoint"><span class="unseen">breakpoint</span>33</span><code>com breakpoint</code></li>
+<li class="frame is-closed"><ol><li class="line"><span class="number">10</span><code>fn degrau_fechado() {</code></li></ol></li>
+</ol>
+<p class="line prose"><span>A linha atual está no programa acima: a faixa encosta nas duas bordas e pula de linha, sem deslizar. Um degrau abre em 160 ms com <code>cubic-bezier(.2, 0, 0, 1)</code>. Com movimento reduzido, só troca.</span></p>
+<p class="line prose"><span>Cada guia de recuo é um link para a linha que chamou aquela função. A do quadro atual tem 3 px e é amarela.</span></p>
+<p class="line prose"><span>Os valores ficam ao lado da linha a partir de 1440 px e embaixo dela no resto. O que mudou vem primeiro, invertido, por um passo. Quando falta espaço, encolhe primeiro o que a linha atual não usa. O valor cortado termina em reticências, sempre com o nome da variável à vista, e aparece inteiro quando os valores recebem foco.</span></p>
+
+</div>
+</details>
+<details open>
+<summary class="line call" id="botoes"><span class="number" aria-hidden="true">10</span><h2><code>botoes();</code></h2><span class="comment">os estados aparecem com mouse, Tab e clique</span></summary>
+<div class="frame">
+<a class="guide" href="#botoes" title="Voltar para botoes()" aria-label="Voltar para botoes()"></a>
+<div class="row"><button class="button is-primary" type="button">Sugerido <code>step</code></button><button class="button" type="button">Normal <code>next</code></button><button class="button" type="button" aria-disabled="true">Sem ação <code>finish</code></button></div>
+<p class="line prose"><span>O amarelo acompanha o próximo passo: entrar na função, andar uma linha ou, no fim, abrir a lição 01. Sem ação, o botão usa <code>aria-disabled</code> e continua recebendo foco.</span></p>
+
+</div>
+</details>
+<details open>
+<summary class="line call" id="saida"><span class="number" aria-hidden="true">11</span><h2><code>saida_do_programa();</code></h2><span class="comment">vazia, com texto e com panic</span></summary>
+<div class="frame">
+<a class="guide" href="#saida" title="Voltar para saida_do_programa()" aria-label="Voltar para saida_do_programa()"></a>
+<div class="sample"><p class="output">Saída do programa: <samp>nada ainda</samp></p>
+<p class="output">Saída do programa: <samp>Total da Ana: 30</samp></p>
+<p class="output is-panic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1zM8 6v4M8 11.2v1.4"/></svg>Panic: <samp>called `Option::unwrap()` on a `None` value</samp></p></div>
+<p class="line prose"><span>A página só usa as duas primeiras, porque o exercício 01 não entra em panic.</span></p>
+
+</div>
+</details>
+<details open>
+<summary class="line call" id="licoes"><span class="number" aria-hidden="true">12</span><h2><code>licoes();</code></h2><span class="comment">cada lição é uma chamada; à direita, o que o programa imprime</span></summary>
+<div class="frame">
+<a class="guide" href="#licoes" title="Voltar para licoes()" aria-label="Voltar para licoes()"></a>
+<ol class="lessons">
+<li><div class="line" id="licao-01"><span class="number">01</span><h3><a href="https://github.com/edsuuu/stepinto/blob/main/licoes/01-valor-errado.md"><code>valor_errado();</code></a></h3><samp>Total da Ana: 30</samp></div><p class="prose">O certo é 50. Breakpoint, passo a passo e leitura de String, Vec, HashMap, Option e enum.</p></li>
+<li><div class="line"><span class="number">03</span><h3><a href="https://github.com/edsuuu/stepinto/blob/main/licoes/03-panic.md"><code>panic();</code></a></h3><samp>called `Option::unwrap()` on a `None` value</samp></div><p class="prose">A mensagem diz a linha, não a seção. Parar no panic, ler a pilha e subir de frame.</p>
+<a class="shot" href="../../site/img/03-panic.png"><img src="../../site/img/03-panic.png" width="720" height="132" loading="lazy" alt="Terminal com o panic de Option::unwrap em ex03_report.rs linha 24"></a></li>
+</ol>
+</div>
+</details>
+<details open>
+<summary class="line call" id="cola"><span class="number" aria-hidden="true">13</span><h2><code>cola();</code></h2><span class="comment">tabela; até 639 px cada linha vira um bloco</span></summary>
+<div class="frame">
+<a class="guide" href="#cola" title="Voltar para cola()" aria-label="Voltar para cola()"></a>
+<table>
+<caption>Os comandos das lições, lado a lado. O que já foi testado em cada um está nos <a href="https://github.com/edsuuu/stepinto#limites-conhecidos">limites conhecidos</a>.</caption>
+<thead><tr><th scope="col">Ação</th><th scope="col">LLDB</th><th scope="col">GDB</th><th scope="col">VS Code</th></tr></thead>
+<tbody>
+<tr><th scope="row">Parar numa linha</th><td data-label="LLDB"><code>b arquivo.rs:23</code></td><td data-label="GDB"><code>break arquivo.rs:23</code></td><td data-label="VS Code"><code>F9</code></td></tr>
+<tr><th scope="row">Iniciar e continuar</th><td data-label="LLDB"><code>run</code>, <code>continue</code></td><td data-label="GDB"><code>run</code>, <code>continue</code></td><td data-label="VS Code"><code>F5</code></td></tr>
+<tr><th scope="row">Andar sem entrar</th><td data-label="LLDB"><code>next</code></td><td data-label="GDB"><code>next</code></td><td data-label="VS Code"><code>F10</code></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details open>
+<summary class="line call" id="simbolo"><span class="number" aria-hidden="true">14</span><h2><code>simbolo();</code></h2><span class="comment">a seta que desce e entra na função</span></summary>
+<div class="frame">
+<a class="guide" href="#simbolo" title="Voltar para simbolo()" aria-label="Voltar para simbolo()"></a>
+<div class="row"><img src="../../site/symbol.svg" width="96" height="96" alt="Símbolo: seta que desce e entra"><img src="../../site/symbol.svg" width="32" height="32" alt="O símbolo a 32 px"><img src="../../site/symbol.svg" width="16" height="16" alt="O símbolo a 16 px"></div>
+<p class="line prose"><span>O nome é sempre <code>stepinto</code>, em minúsculas. O comando é <code>step into</code>, em duas palavras.</span></p>
+
+</div>
+</details>
+<p class="line"><span class="number" aria-hidden="true">15</span><code>}</code></p>
 </main>
+<script src="../../site/steps.js"></script>
+<script src="../../site/debugger.js"></script>
 </body>
 </html>

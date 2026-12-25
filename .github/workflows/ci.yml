@@ -45,9 +45,24 @@ jobs:
           name: saida-gdb
           path: ${{ runner.temp }}/saida.txt
 
-  # Não dependem dos jobs acima: a página diz o que ficou sem testar.
+  page:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps
+      - run: npm test
+
+  # Só dependem do teste da página, não dos de debugger: a página diz o que ficou sem testar.
   # Em dois jobs porque, logo depois do envio, a API do GitHub às vezes ainda não lista o artefato.
   site:
+    needs: page
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:

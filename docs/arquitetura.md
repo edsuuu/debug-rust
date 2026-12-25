@@ -33,7 +33,7 @@ O que mantém o tutorial verdadeiro: a sessão que a lição mostra é a mesma q
 | `confere.sh` | Única ferramenta. Bash 3.2, sem `sudo`, sem `timeout`. |
 | `.vscode/launch.json`, `extensions.json` | Uma configuração por exercício e uma de anexar. |
 | `scripts/vm-linux.sh` | `sobe`, `para` e `'<comando>'`: VM Ubuntu arm64 no QEMU (`hvf`, sem janela, SSH em `127.0.0.1:4590`) para rodar o GDB a partir do Mac. Copia a árvore para dentro da VM por `tar` sobre SSH; a VM compila no disco dela. Imagem, disco e chave em `.vm/`, fora do Git. Ferramenta de quem mantém, não do leitor. |
-| `site/` | Página estática. `index.html`, `estilo.css`, `depurador.js`, `passos.js` (gravado, não se edita), `fontes/`, `img/`, `video/`. |
+| `site/` | Página estática. `index.html`, `style.css`, `debugger.js`, `steps.js` (gravado, não se edita), `symbol.svg`, `fonts/`, `img/`, `video/`. |
 | `docs/` | Objetivo, arquitetura, plano, decisões, validação, primeiras tarefas. |
 
 ### Interface do `confere.sh`
@@ -226,12 +226,14 @@ O que a lição ensina: inteiros, comparações e campos de struct funcionam, po
 
 ## Direção visual do site
 
-A página é um editor escuro parado numa linha. O amarelo da linha atual é a cor principal; o vermelho só aparece em breakpoint de verdade, na calha.
+A página é um arquivo aberto no debugger, em tela inteira e numa coluna só. Cada função chamada abre recuada dentro da que a chamou, e o recuo é a pilha de chamadas. O amarelo da linha atual é a cor principal; o vermelho só aparece em breakpoint.
 
-- Primeira dobra: o depurador do exercício 01. A pessoa avança linha a linha e vê `line`, `parsed`, `amount`, `customer`, `totals` e `ana` mudarem. Os valores vêm de `site/passos.js`, gravado no GDB por `scripts/passos.py`, e `tests/confere_test.sh` confere que o código mostrado é o de `src/bin/ex01_orders.rs`.
-- Título em Martian Mono (SIL OFL, `site/fontes/`). Texto e código nas fontes do sistema.
-- Movimento só no depurador: a faixa desliza da linha anterior para a nova e o valor que mudou pisca. Com `prefers-reduced-motion`, só troca. Sem JavaScript a página mostra a primeira parada.
-- Os tokens moram em `site/estilo.css`. As peças funcionando estão em `docs/design/design-system.html`, fora do que o Pages publica.
+- Primeira dobra: o exercício 01 parado na linha 23. A faixa amarela vai de uma borda à outra da janela e os valores aparecem ao lado da linha (embaixo dela abaixo de 1440 px). Os valores vêm de `site/steps.js`, gravado no GDB por `scripts/passos.py`, e `tests/confere_test.sh` confere que o código mostrado é o de `src/bin/ex01_orders.rs`.
+- Não há menu. As seções são chamadas em `main`: `licoes()`, `video()`, `cola()` e `comecar()` abrem um degrau adentro. Cada guia de recuo leva de volta à linha que chamou.
+- Os quatro botões de passo ficam presos no rodapé enquanto o programa está na tela. O amarelo marca o próximo passo sugerido; no fim, ele leva à lição 01.
+- Martian Mono (SIL OFL, `site/fonts/`) no código e no título de 20 px. Texto na fonte do sistema. Raio 0, sem caixa e sem sombra.
+- Movimento: a faixa pula de linha, sem deslizar, e um degrau abre em 160 ms. Com `prefers-reduced-motion`, só troca. Sem JavaScript, a primeira parada e todas as seções aparecem abertas.
+- Os tokens moram em `site/style.css`. As peças funcionando estão em `docs/design/design-system.html`, fora do que o Pages publica.
 - A página não diz o que falta testar: leva a "Limites conhecidos" do README.
 
 ## Skills

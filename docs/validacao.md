@@ -25,6 +25,44 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
 | 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
 
+## Página refeita (2026-12-24)
+
+`npx playwright test --workers=1`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 297 casos, 99 em cada motor (Chromium, Firefox e WebKit). Passaram 285 e falharam 12, em 16,3 min.
+
+As 12 falhas eram uma só, da própria conferência: em 320 px com movimento, ela media a barra de botões enquanto a barra ainda voltava para a tela. Corrigida a conferência, os 135 casos com movimento ou que provam a conferência rodaram de novo nos três motores e passaram, em 5,8 min. Os outros 162 passaram na primeira rodada e não foram repetidos. A página não mudou entre as duas.
+
+| Casos por motor | O que |
+|---|---|
+| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere cinco estados: aberta, dentro de `parse_line`, fim do programa, parada na lição 01 e todas as seções abertas |
+| 20 | os 54 passos nas seis larguras e em 375x667, 920x700, 1280x720 e 1680x1050, e uma ida e volta com movimento |
+| 10 | Tab com foco à vista, Enter entra e sai, guia de recuo volta à linha que chamou, seções abrem por clique, Enter e endereço, valor cortado inteiro no foco, rodapé que sai e que cresce, fim que leva à lição 01, arquivos citados existem, tudo aberto sem JavaScript |
+| 21 | a prova da conferência: cada um estraga a página de um jeito e exige que o defeito apareça com o nome certo |
+
+Outras provas:
+
+| O que | Resultado |
+|---|---|
+| Conferência nova contra o estilo de antes | falhou como devia, no Chromium: texto da lição 01 a 1,04:1 em 375 px, foco a 1,00:1, ponto de breakpoint a 2,76:1 e valor esmagado em 1440 e 1920 px. Com o conserto, passou |
+| Primeira dobra em tons de cinza | `docs/evidencias/design/grayscale-fold.jpg`: escuro, claro e invertido, a 360 px. Comparada com as dobras dos outros projetos, não repete título grande com janela embaixo |
+| Fonte mais larga | cópia da página com Verdana no texto, Chromium: 37 casos, 1 falhou. Em 320 px o rodapé crescia no fim e cobria a linha 35. Corrigido, com teste próprio que falha no script de antes; na cópia corrigida, 38 passaram |
+| Código da página igual ao do exercício | os comandos de `case_site_debugger_matches_the_source`, um a um: 24 linhas iguais às de `ex01_orders.rs`, 54 passos e a saída `Total da Ana: 30` |
+| Tela do gravador | a página de `scripts/midia.mjs` desenhada com o estilo novo: arquivo, linha parada e terminal aparecem |
+
+As telas de 320, 375, 768, 1440 e 1920 px foram olhadas na página, nos dois temas, e estão em `docs/evidencias/design/`.
+
+Não testado: `tests/confere_test.sh` inteiro, que compila os exercícios; `scripts/passos.py` e `scripts/midia.mjs` depois da troca de nomes, que precisam da VM; o job `page` no Linux, que depende do push; Safari, celular de verdade e leitor de tela.
+
+### Letra um fio mais larga (2026-12-25)
+
+No CI, em `ubuntu-24.04`, dois dos 297 casos falharam, só no WebKit: os 54 passos em 768 e em 1440 px. No macOS passavam. Com a letra do código em 15,0001 px no lugar de 15, o WebKit do macOS acusou os mesmos valores, na mesma ordem.
+
+| O que | Resultado |
+|---|---|
+| `npx playwright test -g "fio mais larga"`, com o estilo de antes | Chromium e Firefox passaram; WebKit falhou nos dois tamanhos: 1 `escondido` em 768 px e 13 `valor esmagado` em 1440 px |
+| O mesmo comando, com o conserto | passou nos três motores |
+| `npx playwright test` | 303 casos, 101 em cada motor, todos passaram, em 9,3 min |
+| A suíte no Linux, com o conserto | não executado: depende do próximo envio ao CI |
+
 ## Troca de nome e página nova (2026-12-23)
 
 | O que | Comando | Obtido |
@@ -39,11 +77,11 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | Página | Chrome sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, console vazio, 0 animações com movimento reduzido, primeira parada legível sem JavaScript |
 | Teclado | Tab pela página inteira e Enter em `step` e `finish` | todo elemento da página com contorno; entra na linha 11 e volta para a 24. O foco dentro do vídeo é o do navegador |
 
-As telas estão em `docs/evidencias/design/`; as que terminam em `-dentro` mostram o depurador parado em `parse_line`. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
+As telas daquela página foram trocadas pelas da página refeita. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
 
 ### Revisão da página no celular (2026-12-23)
 
-A revisão independente achou o que a rodada acima não mediu: o contraste dos rótulos feitos com `::before` e a linha atual escondida atrás dos botões. `node tests/pagina_test.mjs` reproduziu os dois antes do conserto e agora sai 0.
+A revisão independente achou o que a rodada acima não mediu: o contraste dos rótulos feitos com `::before` e a linha atual escondida atrás dos botões. `node tests/pagina_test.mjs` reproduziu os dois antes do conserto e depois saiu 0; em 24/12 ele deu lugar ao [teste no Playwright](#página-no-playwright-2026-12-24).
 
 | O que | Antes | Agora |
 |---|---|---|
@@ -65,6 +103,38 @@ Rodados de novo depois do conserto: `bash tests/vm_linux_test.sh` 0, `bash tests
 | Endereços | o repositório e <https://edsuuu.github.io/stepinto/> respondem 200, e o `git clone` do README funciona. O endereço antigo da página responde 404 |
 | Links e mídia | os links externos da página, dos dois READMEs e das lições respondem 200; os 8 prints e o vídeo carregam |
 | Página no ar | Chrome sem janela, 1440 e 375 px, claro e escuro: sem rolagem lateral e sem erro no console. O Tab chega ao rodapé |
+
+### Página no Playwright (2026-12-24)
+
+`npm test`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 252 casos passaram e nenhum falhou.
+
+| Motor | Casos | Passaram | Tempo, com 2 workers |
+|---|---|---|---|
+| Chromium | 84 | 84 | 4,0 min |
+| Firefox | 84 | 84 | 4,3 min |
+| WebKit | 84 | 84 | 4,1 min |
+
+O que os 84 casos de cada motor cobrem:
+
+| Casos | O que |
+|---|---|
+| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere três estados: aberta, dentro de `parse_line` e fim do programa |
+| 18 | o depurador nas seis larguras e em 375x667, 920x700 e 1280x720: os 54 passos, e uma ida e volta com movimento |
+| 4 | Tab chega a todo controle com o foco à vista, Enter entra e sai da função, os arquivos citados existem, a primeira parada aparece sem JavaScript |
+| 14 | a prova da conferência: cada um estraga a página aberta de um jeito (rolagem lateral, texto fora da tela, cortado, vazado, partido ou sobreposto, controle coberto, pequeno ou fora da tela, contraste do texto e do rótulo, movimento, imagem quebrada, linha atual atrás dos botões) e exige que o defeito apareça com o nome certo |
+
+Defeitos achados e corrigidos. A página de antes, no commit `f799f9b`, foi testada de novo para confirmar:
+
+- pelo teste: `println!` partido ao meio no design system, em 320 e 375 px;
+- só pelo olho, em 320 px: título em três linhas, `or_insert` partido no código e botões com o texto colado na borda.
+
+As telas de 320, 375, 768 e 1440 px foram olhadas nos dois temas, na página e no design system. Os prints e o vídeo publicados não usam o que mudou e não foram regravados.
+
+O CI ganhou o job `page`, no Ubuntu, e a página só é publicada se ele passar.
+
+Não testado: o job `page` no Linux, que depende do push; a página publicada com estes consertos; Safari, celular de verdade e leitor de tela. Para reduzir o risco do Linux, 33 casos rodaram no Chromium numa cópia da página com Verdana e Menlo, de largura parecida com as fontes de lá, e passaram.
+
+As lições são arquivos Markdown lidos no GitHub: o desenho delas é do GitHub e ficou fora deste teste.
 
 ## Validação do produto pronto (2026-12-23)
 

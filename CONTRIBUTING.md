@@ -7,7 +7,12 @@ Toda ajuda serve: erro numa lição, comando que não funcionou na sua máquina,
 ```
 ./confere.sh tudo
 bash tests/confere_test.sh   # só no macOS
-node tests/pagina_test.mjs   # só se mexeu em site/; usa o Chrome
+
+# só se mexeu em site/
+cd tests
+npm ci
+npx playwright install
+npm test
 ```
 
 `tudo` confere o último commit, então faça o commit antes. Saída 0 passou; 3 quer dizer que alguma sessão de debugger não rodou na sua máquina (diga isso no PR); 1 é falha.

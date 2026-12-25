@@ -503,13 +503,13 @@ ${page##*/}: $reference"
 # O depurador da página mostra o código à mão e os valores gravados: os dois têm que ser do ex01 de hoje.
 case_site_debugger_matches_the_source() {
     local page source stops
-    page=$(sed -nE 's/^<li data-linha="([0-9]+)".*<code[^>]*>(.*)<\/code><\/li>$/\1 \2/p' "$root/site/index.html" |
+    page=$(sed -nE 's/^<li class="line[^>]* data-line="([0-9]+)".*<code>(.*)<\/code>.*$/\1 \2/p' "$root/site/index.html" |
         sed -E 's/<[^>]*>//g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g' | sort -n)
-    source=$(awk 'NR >= 10 && NR <= 18 || NR >= 20 && NR <= 35 { line = NR; sub(/^ +/, ""); print line " " $0 }' "$root/src/bin/ex01_orders.rs")
+    source=$(awk 'NR >= 10 && NR <= 18 || NR >= 20 && NR <= 29 || NR >= 31 && NR <= 35 { line = NR; sub(/^ +/, ""); print line " " $0 }' "$root/src/bin/ex01_orders.rs")
     check "o código do depurador é o do ex01" test "$page" = "$source"
-    stops=$(grep -c '"variaveis"' "$root/site/passos.js")
+    stops=$(grep -c '"variables"' "$root/site/steps.js")
     check "a página anuncia os $stops passos gravados" grep -qF "Passo 1 de $stops." "$root/site/index.html"
-    check "a gravação termina na saída do programa" grep -qF '"saida": "Total da Ana: 30"' "$root/site/passos.js"
+    check "a gravação termina na saída do programa" grep -qF '"output": "Total da Ana: 30"' "$root/site/steps.js"
 }
 
 case_no_personal_path() {

@@ -25,19 +25,24 @@ const run = (command, args, options) => execFileSync(command, args, { stdio: ['i
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
 const PAGE = `<!doctype html><html lang="pt-BR" data-theme="dark"><meta charset="utf-8"><title>stepinto</title>
-<link rel="stylesheet" href="file://${root}/site/estilo.css">
+<link rel="stylesheet" href="file://${root}/site/style.css">
 <style>
-body { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
-header { height: 48px; padding: 14px 20px; background: var(--superficie); border-bottom: 1px solid var(--borda); font: 14px/20px var(--fonte-codigo); }
-.linhas { padding: 0; overflow: hidden; background: var(--superficie); font-size: 14px; --linha: 20px; }
-.linhas .editada::before { background: var(--borda); }
-pre { margin: 0; height: ${ROWS * ROW_HEIGHT + 24}px; padding: 12px 20px; border-top: 1px solid var(--borda); overflow: clip; overflow-clip-margin: content-box;
-  display: flex; flex-direction: column; font: 13px/${ROW_HEIGHT}px var(--fonte-codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
-pre.cheio { justify-content: flex-end; }
-i { display: inline-block; width: 1ch; height: 1.2em; vertical-align: text-bottom; background: var(--texto); }
-.c1 { font-weight: 700; } .c31 { color: #ff8f8f; } .c32, .c92 { color: #7fd88f; } .c33 { color: var(--amarelo); }
-.c34 { color: #86b7ff; } .c35 { color: #d9a5f5; } .c36 { color: #7fd6d6; } .c90 { color: var(--texto-fraco); }
-</style><header>${SOURCE}</header><ol class="linhas"></ol><pre></pre></html>`;
+body { height: 100vh; padding: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; --mono: ui-monospace, Menlo, monospace; }
+header { height: 48px; padding: 14px 20px; background: #171a21; border-bottom: 1px solid var(--rule); font: 14px/20px var(--mono); }
+.source { overflow: hidden; background: #171a21; font: 14px/20px var(--mono); white-space: pre; }
+.source li { display: flex; }
+.source span { flex: none; width: 68px; padding-right: 16px; text-align: right; color: var(--muted); }
+.source code { font: inherit; }
+.source .edited { background: var(--rule); }
+.source .stopped, .stopped span { background: var(--current); color: var(--on-current); }
+.stopped span { font-weight: 700; }
+pre { margin: 0; height: ${ROWS * ROW_HEIGHT + 24}px; padding: 12px 20px; border-top: 1px solid var(--rule); overflow: clip; overflow-clip-margin: content-box;
+  display: flex; flex-direction: column; font: 13px/${ROW_HEIGHT}px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.full { justify-content: flex-end; }
+i { display: inline-block; width: 1ch; height: 1.2em; vertical-align: text-bottom; background: var(--text); }
+.c1 { font-weight: 700; } .c31 { color: #ff8f8f; } .c32, .c92 { color: #7fd88f; } .c33 { color: var(--current); }
+.c34 { color: #86b7ff; } .c35 { color: #d9a5f5; } .c36 { color: #7fd6d6; } .c90 { color: var(--muted); }
+</style><header>${SOURCE}</header><ol class="source"></ol><pre></pre></html>`;
 
 // Só o que GDB, bash e cargo usam aqui: cor, modo do readline e retorno de carro. Não é um emulador.
 const withoutControls = (output) => output.replace(/\x1b(\[\?\d+[hl]|\[K|\(B)|\r/g, '');
@@ -145,19 +150,19 @@ class Screen {
   openSource(firstLine, editedLine) {
     const lines = readFileSync(`${project}/${SOURCE}`, 'utf8').trimEnd().split('\n').map((text, index) => {
       const code = escapeHtml(text).replace(/\b(const|enum|fn|for|if|in|let|mut|return|use)\b(?=[^"]*(?:"[^"]*"[^"]*)*$)/g, '<b>$1</b>');
-      const edited = index + 1 === editedLine ? ' class="editada"' : '';
-      return `<li data-linha="${index + 1}"${edited}><span class="numero">${index + 1}</span><code>${code}</code></li>`;
+      const edited = index + 1 === editedLine ? ' class="edited"' : '';
+      return `<li data-line="${index + 1}"${edited}><span>${index + 1}</span><code>${code}</code></li>`;
     });
-    return this.evaluate(`document.querySelector('.linhas').innerHTML = ${JSON.stringify(lines.join(''))};
-      document.querySelector('.linhas').scrollTop = ${(firstLine - 1) * 20}`);
+    return this.evaluate(`document.querySelector('.source').innerHTML = ${JSON.stringify(lines.join(''))};
+      document.querySelector('.source').scrollTop = ${(firstLine - 1) * 20}`);
   }
 
   show(html, line) {
     return this.evaluate(`{ const pre = document.querySelector('pre'); pre.className = '';
       pre.innerHTML = '<div>' + ${JSON.stringify(html)} + '<i></i></div>';
-      if (pre.firstChild.offsetHeight > ${ROWS * ROW_HEIGHT}) pre.className = 'cheio';
-      document.querySelector('.atual')?.classList.remove('atual');
-      document.querySelector('[data-linha="${line}"]')?.classList.add('atual'); }`);
+      if (pre.firstChild.offsetHeight > ${ROWS * ROW_HEIGHT}) pre.className = 'full';
+      document.querySelector('.stopped')?.classList.remove('stopped');
+      document.querySelector('[data-line="${line}"]')?.classList.add('stopped'); }`);
   }
 
   async print(name, clip) {
@@ -226,16 +231,16 @@ async function printShell(screen, commands, print) {
 async function printMac(screen) {
   await screen.size(720);
   await screen.openSource(1);
-  await printShell(screen, ['cargo run -q --bin ex01_orders'], () => screen.print('01-sintoma'));
-  await printShell(screen, ['cargo run -q --bin ex02_stock'], () => screen.printTerminal('02-sintoma', 6));
+  await printShell(screen, ['cargo run -q --bin ex01_orders'], () => screen.print('01-symptom'));
+  await printShell(screen, ['cargo run -q --bin ex02_stock'], () => screen.printTerminal('02-symptom', 6));
   await printShell(screen, ['cargo run -q --bin ex03_report'], () => screen.printTerminal('03-panic', 6));
-  await printShell(screen, ['cargo run -q --bin ex04_transfer'], () => screen.printTerminal('04-travado', 3));
+  await printShell(screen, ['cargo run -q --bin ex04_transfer'], () => screen.printTerminal('04-hang', 3));
   run('git', ['apply', 'solucoes/01.patch'], { cwd: project });
   // Compila antes para o print não mostrar o caminho da pasta temporária.
   run('cargo', ['test', '--locked', '--quiet', '--no-run', '--bin', 'ex01_orders'], { cwd: project });
   await screen.openSource(5, 16);
-  await printShell(screen, ['./confere.sh 01 resposta 4'], () => screen.print('01-conserto'));
-  await printShell(screen, ['./confere.sh 01', 'cargo run -q --bin ex01_orders'], () => screen.print('01-corrigido'));
+  await printShell(screen, ['./confere.sh 01 resposta 4'], () => screen.print('01-fix'));
+  await printShell(screen, ['./confere.sh 01', 'cargo run -q --bin ex01_orders'], () => screen.print('01-fixed'));
   run('git', ['apply', '-R', 'solucoes/01.patch'], { cwd: project });
 }
 

@@ -52,6 +52,17 @@ As telas de 320, 375, 768, 1440 e 1920 px foram olhadas na página, nos dois tem
 
 Não testado: `tests/confere_test.sh` inteiro, que compila os exercícios; `scripts/passos.py` e `scripts/midia.mjs` depois da troca de nomes, que precisam da VM; o job `page` no Linux, que depende do push; Safari, celular de verdade e leitor de tela.
 
+### Letra um fio mais larga (2026-12-25)
+
+No CI, em `ubuntu-24.04`, dois dos 297 casos falharam, só no WebKit: os 54 passos em 768 e em 1440 px. No macOS passavam. Com a letra do código em 15,0001 px no lugar de 15, o WebKit do macOS acusou os mesmos valores, na mesma ordem.
+
+| O que | Resultado |
+|---|---|
+| `npx playwright test -g "fio mais larga"`, com o estilo de antes | Chromium e Firefox passaram; WebKit falhou nos dois tamanhos: 1 `escondido` em 768 px e 13 `valor esmagado` em 1440 px |
+| O mesmo comando, com o conserto | passou nos três motores |
+| `npx playwright test` | 303 casos, 101 em cada motor, todos passaram, em 9,3 min |
+| A suíte no Linux, com o conserto | não executado: depende do próximo envio ao CI |
+
 ## Troca de nome e página nova (2026-12-23)
 
 | O que | Comando | Obtido |

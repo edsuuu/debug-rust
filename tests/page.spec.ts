@@ -422,18 +422,33 @@ for (const { name, url } of pages) {
     }
 }
 
+// Aperta os 54 passos e junta o que cada um deixou errado no programa.
+async function walkProgram(page: Page) {
+    const found = [];
+
+    for (let step = 1; step < 54; step++) {
+        const canEnter = await page.locator('#enter').getAttribute('aria-disabled') === 'false';
+        found.push(...await page.evaluate(press, canEnter ? 'enter' : 'next'), ...await check(page, true, '#program'));
+    }
+
+    await expect(page.locator('#status')).toContainText('Fim do programa');
+
+    return [...new Set(found)];
+}
+
+for (const size of [[768, 1024], [1440, 900]]) {
+    // No WebKit do Linux a letra sai uma fração de pixel mais larga que no macOS, e o texto que cabia justo ganhava reticências.
+    test(`letra um fio mais larga em ${size.join('x')}: nada cortado no programa`, async ({ page }) => {
+        await open(page, siteUrl, size, 'dark', 'reduce');
+        await page.addStyleTag({ content: ':root { --code-size: 15.0001px !important }' });
+        expect(await walkProgram(page)).toEqual([]);
+    });
+}
+
 for (const size of [...sizes, ...shortSizes, tightSize]) {
     test(`os 54 passos em ${size.join('x')}: linha atual à vista e nada cortado no programa`, async ({ page }) => {
         await open(page, siteUrl, size, 'dark', 'reduce');
-        const found = [];
-
-        for (let step = 1; step < 54; step++) {
-            const canEnter = await page.locator('#enter').getAttribute('aria-disabled') === 'false';
-            found.push(...await page.evaluate(press, canEnter ? 'enter' : 'next'), ...await check(page, true, '#program'));
-        }
-
-        await expect(page.locator('#status')).toContainText('Fim do programa');
-        expect([...new Set(found)]).toEqual([]);
+        expect(await walkProgram(page)).toEqual([]);
     });
 
     test(`com movimento em ${size.join('x')}: abrir não rola e a linha atual fica à vista`, async ({ page }) => {

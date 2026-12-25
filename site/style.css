@@ -99,12 +99,14 @@ h1 .number { justify-self: end; width: 20px; height: 20px; padding: 0; margin: 2
 
 .values { display: flex; gap: 0 2ch; margin-left: 3ch; padding-left: 1ch; font: var(--code-size)/var(--row) var(--code); font-stretch: 75%; }
 /* Quando falta espaço, cede primeiro a variável que a linha não usa, depois as que ela usa e só então a que mudou.
-   Nenhuma fica menor que o nome dela mais as reticências (--name, em letras). */
-.values > span { flex: 1 1 0; min-width: calc(var(--name, 0) * 1ch); max-width: max-content; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+   Nenhuma fica menor que o nome dela mais as reticências (--name, em letras).
+   A folga de 1px é para a letra que sai uma fração de pixel mais larga: sem ela, as reticências comem o fim do nome.
+   Onde o valor quebra em várias fileiras não há reticências, ou essa mesma fração trocaria a última letra por elas. */
+.values > span { flex: 1 1 0; min-width: calc(var(--name, 0) * 1ch + 1px); max-width: max-content; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
 .values > .is-used { flex-grow: 100; }
-.values > .is-new { flex: 0 1 auto; min-width: calc((var(--name, 0) + 2) * 1ch); max-width: 100%; padding-inline: 1ch; background: var(--on-current); color: var(--current); font-weight: 700; }
+.values > .is-new { flex: 0 1 auto; min-width: calc((var(--name, 0) + 2) * 1ch + 1px); max-width: 100%; padding-inline: 1ch; background: var(--on-current); color: var(--current); font-weight: 700; }
 .values:focus { flex-wrap: wrap; }
-.values:focus > span { flex: 0 1 auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.values:focus > span { flex: 0 1 auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; text-overflow: clip; }
 
 .dock { position: fixed; inset: auto 0 0; z-index: 3; padding: 8px 24px 12px calc(var(--edge) + var(--gutter)); background: var(--background); border-top: 1px solid var(--rule); transition: translate var(--open), visibility 160ms; }
 .dock.is-away { translate: 0 100%; visibility: hidden; }
@@ -175,7 +177,7 @@ footer.line { padding: 0 24px 32px var(--edge); }
 
 @media (max-width: 1439px) {
   .line > .values { grid-area: 2 / 2 / auto / -1; flex-wrap: wrap; margin-left: calc(var(--indent, 0) * var(--indent-width)); padding: 0; color: var(--text); }
-  .values > span { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .values > span { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; text-overflow: clip; }
   .values > .is-new { min-width: 0; background: none; color: var(--accent); padding: 0; }
 }
 

@@ -79,6 +79,7 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-24 | Sobre a faixa amarela, o ponto de breakpoint é `#c4262b` também no tema escuro, porque `#e5484d` dá 2,76:1 no amarelo. O contorno de foco usa `--on-current` e fica dentro da faixa. |
 | 2026-12-24 | Os arquivos de `site/` e as chaves de `steps.js` passaram para inglês. Os endereços das seções ficaram, para não quebrar link antigo. `scripts/midia.mjs` ganhou o estilo da tela que grava, que antes vinha da página: refazer a página mudava os prints. |
 | 2026-12-24 | `scripts/midia.mjs` e `scripts/passos.py` continuam em Node e Python e com nome em português. A regra do programa pede trocar, mas é outra tarefa. |
+| 2026-12-25 | O valor da variável só tem reticências onde ele fica numa fileira só, ao lado da linha e sem foco. Onde ele quebra em várias, no Linux, o WebKit trocava o `=` do fim da fileira por reticências: a letra lá sai uma fração de pixel mais larga e o texto que cabia justo passava da caixa. A largura mínima ganhou 1 px pelo mesmo motivo. Aumentar a tolerância do teste foi rejeitado: o `=` sumia de verdade. |
 
 ## Revisão do plano (2026-12-22)
 

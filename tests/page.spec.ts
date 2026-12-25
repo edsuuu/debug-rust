@@ -14,10 +14,11 @@ const pages = [
 ];
 const states = [
     { name: 'open', clicks: [] },
-    { name: 'inside', clicks: ['entrar', ...Array(5).fill('proxima')] },
-    { name: 'end', clicks: Array(7).fill('continuar') },
+    { name: 'inside', clicks: ['continue', 'continue', 'enter', 'next', 'next'] },
+    { name: 'end', clicks: Array(7).fill('continue') },
+    { name: 'sections', clicks: [] },
 ];
-const controlSelector = 'a[href], button, video, [tabindex="0"]';
+const controlSelector = 'a[href], button, summary, video, [tabindex="0"]';
 
 let problems: string[];
 
@@ -61,12 +62,14 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         return list;
     };
 
-    const isSkipLink = (node: Element) => node.matches('.pula');
+    const isSkipLink = (node: Element) => node.matches('.skip');
     // Tudo que some da vista de propósito está aqui; o resto escondido é defeito.
     const isHiddenOnPurpose = (node: Element) => (isSkipLink(node) && node !== document.activeElement)
-        || Boolean(node.closest('.linhas > :not(.chamada) + .dentro')) // parse_line, enquanto a execução não entra nela
-        || (innerWidth <= 900 && Boolean(node.closest('.linhas:has(> .chamada) > li:nth-last-child(-n+6)'))) // a main, enquanto a execução está em parse_line
-        || (innerWidth <= 640 && Boolean(node.closest('.controles code, .empilha thead'))); // nome do comando no botão; cabeçalho, que segue para leitor de tela
+        || Boolean(node.closest('.unseen')) // a palavra "breakpoint", que é do leitor de tela
+        || Boolean(node.closest('details:not([open]) > :not(summary)')) // seção fechada
+        || Boolean(node.closest('.is-closed > .guide, .is-closed > ol > li:not(:first-child)')) // função em que a execução não está
+        || (node.matches('.values[tabindex]:not(:focus) > span') && node.scrollWidth > node.clientWidth) // valor com reticências, que aparece inteiro no foco: tem teste próprio
+        || (innerWidth < 640 && Boolean(node.closest('thead'))); // cabeçalho da tabela, que segue para leitor de tela
     const isShown = (node: Element) => {
         if (isHiddenOnPurpose(node)) {
             return false;
@@ -114,8 +117,8 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         found.add(`rolagem lateral: ${root.scrollWidth} em ${root.clientWidth} px`);
     }
 
-    // A barra de botões gruda na tela e passa por cima do código: quem está nela anda junto com ela.
-    const pinOf = (node: Element) => ancestors(node).find((each) => getComputedStyle(each).position === 'sticky') ?? null;
+    // A barra de botões e a chamada da seção aberta grudam na tela: quem está nelas anda junto com elas.
+    const pinOf = (node: Element) => ancestors(node).find((each) => ['sticky', 'fixed'].includes(getComputedStyle(each).position)) ?? null;
 
     const words: (Box & { text: Node })[] = [];
     const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
@@ -199,8 +202,10 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         // Link no meio de uma frase tem a altura da linha: é a exceção "inline" da WCAG 2.5.8.
         const isInSentence = getComputedStyle(control).display === 'inline' && control.parentElement!.textContent!.trim() !== control.textContent!.trim();
 
-        if (!isInSentence && (box.width < 23.99 || box.height < 23.99)) {
-            found.add(`alvo menor que 24 px: ${describe(control)} ${Math.round(box.width)}x${Math.round(box.height)}`);
+        const smallest = innerWidth < 768 ? 44 : 24;
+
+        if (!isInSentence && (box.width < smallest - 0.01 || box.height < smallest - 0.01)) {
+            found.add(`alvo menor que ${smallest} px: ${describe(control)} ${Math.round(box.width)}x${Math.round(box.height)}`);
         }
 
         if (box.left < -1 || box.right > innerWidth + 1) {
@@ -208,7 +213,8 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         }
 
         const [{ left, top, right, bottom }] = control.getClientRects();
-        controls.push({ owner: control, pin: pinOf(control), left, top, right, bottom });
+        // As guias de recuo se encaixam uma na outra; a primeira linha de cada uma é sempre só dela.
+        controls.push({ owner: control, pin: pinOf(control), left, top, right, bottom: control.matches('.guide') ? top + 20 : bottom });
     }
 
     // Desce a página inteira: cada palavra e cada controle precisa ficar por cima em alguma altura da rolagem.
@@ -229,7 +235,10 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
 
             const above = document.elementFromPoint((each.left + each.right) / 2, y);
 
-            if (above && (each.owner.contains(above) || isSkipLink(above))) {
+            // No celular a guia, transparente, fica por cima do número da linha.
+            const isGuideOverNumber = above?.matches('.guide') && each.owner.closest('.number');
+
+            if (above && (each.owner.contains(above) || isSkipLink(above) || isGuideOverNumber)) {
                 return false;
             }
 
@@ -252,8 +261,9 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
 
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
-    // A faixa da linha atual é um ::before, que o fundo do elemento não mostra.
-    const paperOf = (node: Element) => ancestors(node).flatMap((each) => [...(each.matches('.linhas .atual') ? [getComputedStyle(each, '::before')] : []), getComputedStyle(each)])
+    // A faixa da linha atual é um ::before, que o fundo do elemento não mostra. Abaixo de 1440 px os valores ficam fora dela.
+    const isOnBand = (node: Element) => innerWidth >= 1440 || !node.closest('.values');
+    const paperOf = (node: Element) => ancestors(node).flatMap((each) => [...(each.matches('.current') && isOnBand(node) ? [getComputedStyle(each, '::before')] : []), getComputedStyle(each)])
         .map(({ backgroundColor }) => backgroundColor).find((color) => color !== 'rgba(0, 0, 0, 0)') ?? 'rgb(255, 255, 255)';
     const checkContrast = (owner: Element, { color, fontSize, fontWeight }: CSSStyleDeclaration, label: string) => {
         const pixels = parseFloat(fontSize);
@@ -269,7 +279,7 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
     new Set(words.map(({ owner }) => owner)).forEach((owner) => checkContrast(owner, getComputedStyle(owner), ''));
 
     // Os rótulos LLDB, GDB e VS Code da cola no celular são ::before.
-    for (const cell of scope.querySelectorAll('[data-rotulo]')) {
+    for (const cell of scope.querySelectorAll('[data-label]')) {
         const label = getComputedStyle(cell, '::before');
 
         if (!['none', 'normal'].includes(label.content)) {
@@ -281,6 +291,8 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
 }
 
 const check = (page: Page, isReduced: boolean, scopeSelector = 'body') => page.evaluate(inspect, { isReduced, scopeSelector, controlSelector });
+
+const openSections = (page: Page) => page.evaluate(() => document.querySelectorAll('details').forEach((details) => (details.open = true)));
 
 async function open(page: Page, url: string, [width, height]: number[], colorScheme: 'dark' | 'light', reducedMotion: 'no-preference' | 'reduce') {
     await page.setViewportSize({ width, height });
@@ -294,7 +306,7 @@ async function press(button: string | null) {
         document.getElementById(button)!.click();
     }
 
-    const line = document.querySelector<HTMLElement>('.atual')!;
+    const line = document.querySelector<HTMLElement>('.current')!;
 
     for (let still = 0, before = NaN; still < 6;) {
         await new Promise((resolve) => requestAnimationFrame(resolve));
@@ -303,17 +315,17 @@ async function press(button: string | null) {
         before = top;
     }
 
-    const { left, top, bottom } = line.getBoundingClientRect();
-    const lost = [...document.querySelectorAll('.controles button')].filter((each) => {
+    const { top, right, bottom } = line.getBoundingClientRect();
+    const lost = [...document.querySelectorAll('.dock button')].filter((each) => {
         const box = each.getBoundingClientRect();
 
         return !each.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2));
     });
-    const isVisible = [top + 1, bottom - 1].every((y) => line.contains(document.elementFromPoint(left + 5, y)));
+    const isVisible = [top + 1, bottom - 1].every((y) => line.contains(document.elementFromPoint(right - 5, y)));
 
     return [
-        ...(isVisible ? [] : [`linha ${line.dataset.linha} fora da vista, de ${Math.round(top)} a ${Math.round(bottom)}`]),
-        ...lost.map(({ id }) => `botão ${id} fora da vista na linha ${line.dataset.linha}`),
+        ...(isVisible ? [] : [`linha ${line.dataset.line} fora da vista, de ${Math.round(top)} a ${Math.round(bottom)}`]),
+        ...lost.map(({ id }) => `botão ${id} fora da vista na linha ${line.dataset.line}`),
     ];
 }
 
@@ -329,13 +341,21 @@ for (const { name, url } of pages) {
                             await page.evaluate(press, button);
                         }
 
-                        expect.soft(await check(page, reducedMotion === 'reduce'), state.name).toEqual([]);
+                        if (state.name === 'sections') {
+                            await openSections(page);
+                        }
 
                         if (process.env.SHOTS && browserName === 'chromium' && reducedMotion === 'reduce') {
-                            // Na altura da página inteira, a barra de botões fica no lugar dela e não sobre o código.
-                            await page.setViewportSize({ width: size[0], height: await page.evaluate(() => document.documentElement.scrollHeight) });
+                            // As seções abertas saem inteiras; o resto, como a pessoa vê a tela.
+                            if (state.name === 'sections') {
+                                await page.setViewportSize({ width: size[0], height: await page.evaluate(() => document.documentElement.scrollHeight) });
+                                await page.waitForTimeout(300);
+                            }
+
                             await page.screenshot({ path: join(process.env.SHOTS, `${name}-${colorScheme}-${size[0]}-${state.name}.png`) });
                         }
+
+                        expect.soft(await check(page, reducedMotion === 'reduce'), state.name).toEqual([]);
                     }
                 });
             }
@@ -344,16 +364,16 @@ for (const { name, url } of pages) {
 }
 
 for (const size of [...sizes, ...shortSizes]) {
-    test(`os 54 passos em ${size.join('x')}: linha atual à vista e nada cortado no depurador`, async ({ page }) => {
+    test(`os 54 passos em ${size.join('x')}: linha atual à vista e nada cortado no programa`, async ({ page }) => {
         await open(page, siteUrl, size, 'dark', 'reduce');
         const found = [];
 
         for (let step = 1; step < 54; step++) {
-            const canEnter = await page.locator('#entrar').getAttribute('aria-disabled') === 'false';
-            found.push(...await page.evaluate(press, canEnter ? 'entrar' : 'proxima'), ...await check(page, true, '.depurador'));
+            const canEnter = await page.locator('#enter').getAttribute('aria-disabled') === 'false';
+            found.push(...await page.evaluate(press, canEnter ? 'enter' : 'next'), ...await check(page, true, '#program'));
         }
 
-        await expect(page.locator('#situacao')).toContainText('Fim do programa');
+        await expect(page.locator('#status')).toContainText('Fim do programa');
         expect([...new Set(found)]).toEqual([]);
     });
 
@@ -363,7 +383,7 @@ for (const size of [...sizes, ...shortSizes]) {
         expect(await page.evaluate(() => scrollY)).toBe(0);
         const found = [];
 
-        for (const button of ['entrar', ...Array(6).fill('proxima'), 'voltar', 'voltar', 'sair', 'proxima', 'proxima', 'entrar', ...Array(6).fill('continuar')]) {
+        for (const button of ['enter', 'next', 'next', 'leave', 'next', 'next', 'enter', ...Array(6).fill('continue')]) {
             found.push(...await page.evaluate(press, button));
         }
 
@@ -376,17 +396,19 @@ test('Tab chega a todo controle, com o foco à vista', async ({ page, browserNam
     // No Safari do macOS, o Tab sozinho pula os links.
     const key = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await page.keyboard.press(key);
-    await expect(page.locator('.pula')).toBeFocused();
+    await expect(page.locator('.skip')).toBeFocused();
     expect(await check(page, true)).toEqual([]);
 
-    const total = await page.locator(controlSelector).count();
+    await openSections(page);
+    const total = await page.locator(controlSelector).count() - await page.locator('.is-closed > .guide').count();
     const seen = new Set<number>();
 
     for (let presses = 0; presses < 80 && seen.size < total; presses++) {
         const focus = await page.evaluate((selector) => {
             const node = document.activeElement!;
             const { left, top, right, bottom } = node.getClientRects()[0];
-            const above = document.elementFromPoint((left + right) / 2, (Math.max(top, 0) + Math.min(bottom, innerHeight)) / 2);
+            const y = node.matches('.guide') && top > 0 ? top + 10 : (Math.max(top, 0) + Math.min(bottom, innerHeight)) / 2;
+            const above = document.elementFromPoint((left + right) / 2, y);
 
             // O vídeo mostra o foco nos controles dele, que são do navegador.
             return { index: [...document.querySelectorAll(selector)].indexOf(node), isVisible: node.matches('video') || (getComputedStyle(node).outlineStyle === 'solid' && node.contains(above)), text: node.textContent!.trim() };
@@ -403,12 +425,67 @@ test('Tab chega a todo controle, com o foco à vista', async ({ page, browserNam
     expect(seen.size).toBe(total);
 });
 
-test('Enter no depurador entra e sai da função', async ({ page }) => {
+test('Enter no debugger entra e sai da função', async ({ page }) => {
     await open(page, siteUrl, [375, 812], 'dark', 'reduce');
-    await page.locator('#entrar').press('Enter');
-    await expect(page.locator('#situacao')).toHaveText('Parado na linha 11, dentro de parse_line. Passo 2 de 54.');
-    await page.locator('#sair').press('Enter');
-    await expect(page.locator('#situacao')).toContainText('Parado na linha 24.');
+    await page.locator('#enter').press('Enter');
+    await expect(page.locator('#status')).toHaveText('Parado na linha 11 de parse_line. Passo 2 de 54.');
+    await expect(page.locator('.is-active')).toHaveAttribute('data-function', 'parse_line');
+    await page.locator('#leave').press('Enter');
+    await expect(page.locator('#status')).toContainText('Parado na linha 24.');
+    await expect(page.locator('[data-function="parse_line"]')).toHaveClass(/is-closed/);
+});
+
+test('a guia do recuo leva à linha que chamou a função', async ({ page }) => {
+    await open(page, siteUrl, [1440, 900], 'dark', 'reduce');
+    await page.locator('#enter').click();
+    await page.getByRole('link', { name: 'Voltar para group_by_customer' }).press('Enter');
+    await expect(page.locator('#line-23')).toBeFocused();
+});
+
+test('no fim, continuar abre as lições e para a linha amarela na lição 01', async ({ page }) => {
+    await open(page, siteUrl, [375, 812], 'dark', 'reduce');
+
+    for (const button of Array(8).fill('continue')) {
+        await page.evaluate(press, button);
+    }
+
+    await expect(page.locator('#licao-01')).toHaveClass(/current/);
+    await expect(page.locator('#licao-01 a')).toBeFocused();
+    await expect(page.locator('#licao-01')).toBeInViewport();
+    await page.locator('#next').click();
+    await expect(page.locator('#status')).toHaveText('Parado na linha 23. Passo 1 de 54.');
+});
+
+test('as seções abrem com clique, com Enter e pelo endereço', async ({ page }) => {
+    await open(page, `${siteUrl}#cola`, [1440, 900], 'dark', 'no-preference');
+    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('.lessons')).toBeHidden();
+    await page.locator('#licoes').press('Enter');
+    await expect(page.locator('.lessons')).toBeVisible();
+    await page.locator('#gravado').click();
+    await expect(page.locator('video')).toBeVisible();
+});
+
+test('o valor cortado aparece inteiro no foco', async ({ page }) => {
+    await open(page, siteUrl, [1440, 900], 'dark', 'reduce');
+    const isCut = () => page.locator('.values').evaluate((values) => [...values.children].some((item) => item.scrollWidth > item.clientWidth));
+
+    while (!await isCut()) {
+        await page.evaluate(press, 'next');
+    }
+
+    await page.locator('.values').focus();
+    expect(await isCut()).toBe(false);
+    expect(await check(page, true, '#program')).toEqual([]);
+});
+
+test('a barra de botões sai quando o programa sai da tela', async ({ page }) => {
+    await open(page, siteUrl, [375, 812], 'dark', 'reduce');
+    await openSections(page);
+    await page.locator('table').scrollIntoViewIfNeeded();
+    await expect(page.locator('.dock')).toBeHidden();
+    await page.locator('h1').scrollIntoViewIfNeeded();
+    await expect(page.locator('.dock')).toBeVisible();
 });
 
 test('os arquivos da página existem', async ({ page }) => {
@@ -425,44 +502,70 @@ test('os arquivos da página existem', async ({ page }) => {
 test.describe('sem JavaScript', () => {
     test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
 
-    test('a primeira parada aparece e os botões que dependem dele não', async ({ page }) => {
+    test('tudo aparece aberto e parado, sem os botões que dependem dele', async ({ page }) => {
         await page.goto(siteUrl);
-        await expect(page.locator('.atual')).toContainText('let parsed = parse_line(line);');
-        await expect(page.locator('#valores')).toContainText('"30;Ana"');
-        await expect(page.locator('.controles')).toBeHidden();
+        await expect(page.locator('.current')).toContainText('let parsed = parse_line(line);');
+        await expect(page.locator('.values')).toContainText('line: "30;Ana"');
+        await expect(page.locator('[data-line="18"]')).toBeVisible();
+        await expect(page.locator('.lessons')).toBeVisible();
+        await expect(page.locator('video')).toBeVisible();
+        await expect(page.locator('table')).toBeVisible();
+        await expect(page.locator('.terminal')).toBeVisible();
+        await expect(page.locator('.dock')).toBeHidden();
     });
+});
+
+test('o rodapé que cresce no fim não cobre a linha atual', async ({ page }) => {
+    await open(page, siteUrl, [320, 568], 'dark', 'reduce');
+    // Letra maior, no lugar da fonte larga do Linux: a frase do fim ocupa duas linhas a mais que a do passo anterior.
+    await page.addStyleTag({ content: '#status { font-size: 33px }' });
+
+    for (const button of [...Array(6).fill('continue'), 'next']) {
+        await page.evaluate(press, button);
+    }
+
+    // Sem os valores da linha 34, a última linha encosta no rodapé, que cresce no mesmo passo.
+    const gap = async () => {
+        const [line, dock] = await Promise.all(['[data-line="35"]', '.dock'].map((selector) => page.locator(selector).boundingBox()));
+        return dock!.y - line!.y - line!.height;
+    };
+    await page.evaluate((distance) => scrollBy({ top: -distance - document.querySelector<HTMLElement>('.values')!.offsetHeight, behavior: 'instant' }), await gap());
+    await page.evaluate(press, 'next');
+    await expect(page.locator('#status')).toContainText('Fim do programa');
+    expect(await gap()).toBeGreaterThanOrEqual(-0.5);
 });
 
 // A prova de que a conferência pega o que promete: cada estrago precisa aparecer com o nome dele.
 const damages = [
-    ['rolagem lateral', '.rodape { width: 1200px; max-width: none }'],
-    ['texto fora da tela', '#licoes > p { width: 1200px; max-width: none }'],
-    ['texto cortado', '#licoes > p { height: 20px; overflow: hidden }'],
-    ['texto vaza da caixa', '.topo li a { width: 20px; white-space: nowrap; overflow-wrap: normal }'],
-    ['palavra partida', 'h1 { width: 60px }'],
-    ['texto sobreposto', '#licoes > p { margin-top: -40px }'],
-    ['coberto', '.abertura { position: relative } .abertura::after { content: ""; position: absolute; inset: 0; z-index: 9 }'],
-    ['alvo menor que 24 px', '.topo li a { padding: 0; line-height: 14px }'],
-    ['controle fora da tela', '.topo { position: relative; left: 340px }'],
-    ['contraste', '#licoes > p { color: #8a8a8a }'],
-    ['contraste 1.00, mínimo 4.5: rótulo', 'td::before { color: #f6f7f8 !important }'],
-    ['movimento', 'h1 { animation: mudou 9s !important }'],
-    ['escondido: a "Lições"', '.topo nav { display: none }'],
-    ['escondido: button "Voltar"', '.controles #voltar { display: none }'],
-    ['escondido: h2 "Cola', '#cola { opacity: 0 }'],
-    ['escondido: img "GDB parado', '.galeria img { visibility: hidden }'],
-    ['escondido: a "Vídeo"', '.topo nav { font-size: 0; transform: scale(0) }'],
+    ['rolagem lateral', 'footer { width: 1200px }'],
+    ['texto fora da tela', 'footer { width: 1200px; white-space: nowrap }'],
+    ['texto cortado', '.lessons .prose { height: 20px; overflow: hidden }'],
+    ['texto vaza da caixa', '.button { width: 40px; white-space: nowrap }'],
+    ['palavra partida', '.prose { width: 60px }'],
+    ['texto sobreposto', '.lessons .prose { margin-top: -20px }'],
+    ['coberto', '.lessons { position: relative } .lessons::after { content: ""; position: absolute; inset: 0; z-index: 1 }'],
+    ['alvo menor que 44 px', '.button { min-height: 0; height: 30px }'],
+    ['controle fora da tela', '.buttons { position: relative; left: 340px }'],
+    ['contraste', '.lessons .prose { color: #8a8a8a }'],
+    ['contraste 1.00, mínimo 4.5: rótulo', 'td::before { color: #f7f6ee !important }'],
+    ['movimento', '@keyframes blink { to { opacity: 0 } } h1 { animation: blink 9s !important }'],
+    ['escondido: summary "7licoes();', '#licoes { display: none }'],
+    ['escondido: button "Continuar', '#continue { display: none }'],
+    ['escondido: code "cola', '#cola { opacity: 0 }'],
+    ['escondido: img "GDB parado', '.shots img { visibility: hidden }'],
+    ['escondido: code "valor_errado', '.lessons a { transform: scale(0) }'],
     ['imagem quebrada', ''],
 ];
 
 for (const [problem, style] of damages) {
     test(`a conferência acusa ${problem}`, async ({ page }) => {
         await open(page, siteUrl, [375, 812], 'light', 'reduce');
+        await openSections(page);
 
         if (style) {
             await page.addStyleTag({ content: style });
         } else {
-            await page.locator('.galeria img').first().evaluate((image: HTMLImageElement) => (image.src = 'data:image/png;base64,AAAA'));
+            await page.locator('.shots img').first().evaluate((image: HTMLImageElement) => (image.src = 'data:image/png;base64,AAAA'));
         }
 
         expect((await check(page, true)).filter((each) => each.startsWith(problem))).not.toEqual([]);
@@ -470,15 +573,15 @@ for (const [problem, style] of damages) {
 }
 
 for (const [name, style, problem] of [
-    ['linha atual atrás dos botões', '.linhas [data-linha] { scroll-margin-block: 0 !important }', /^linha \d+ fora da vista/],
-    ['botão que some ao andar', '.controles #voltar { display: none }', /^botão voltar fora da vista/],
+    ['linha atual atrás dos botões', 'html { scroll-padding-block: 0 !important }', /^linha \d+ fora da vista/],
+    ['botão que some ao andar', '#leave { display: none }', /^botão leave fora da vista/],
 ] as const) {
     test(`a conferência acusa ${name}`, async ({ page }) => {
         await open(page, siteUrl, [375, 667], 'dark', 'reduce');
         await page.addStyleTag({ content: style });
         const found = [];
 
-        for (const button of ['entrar', ...Array(6).fill('proxima')]) {
+        for (const button of ['enter', ...Array(6).fill('next')]) {
             found.push(...await page.evaluate(press, button));
         }
 

@@ -478,7 +478,9 @@ test('Tab chega a todo controle, com o foco à vista', async ({ page, browserNam
     const seen = new Set<number>();
 
     for (let presses = 0; presses < 80 && seen.size < total; presses++) {
-        const focus = await page.evaluate((selector) => {
+        const focus = await page.evaluate(async (selector) => {
+            // O WebKit só rola até o foco num temporizador depois da tecla: o setTimeout entra na fila atrás dele.
+            await new Promise((resolve) => setTimeout(() => requestAnimationFrame(resolve)));
             const node = document.activeElement!;
             const { left, top, right, bottom } = node.getClientRects()[0];
             const y = node.matches('.guide') && top > 0 ? top + 10 : (Math.max(top, 0) + Math.min(bottom, innerHeight)) / 2;

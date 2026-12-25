@@ -27,19 +27,22 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 
 ## Página refeita (2026-12-24)
 
-`npx playwright test --workers=1`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 288 casos passaram e nenhum falhou, 96 em cada motor (Chromium, Firefox e WebKit), em 12,3 min.
+`npx playwright test --workers=1`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 297 casos, 99 em cada motor (Chromium, Firefox e WebKit). Passaram 285 e falharam 12, em 16,3 min.
+
+As 12 falhas eram uma só, da própria conferência: em 320 px com movimento, ela media a barra de botões enquanto a barra ainda voltava para a tela. Corrigida a conferência, os 135 casos com movimento ou que provam a conferência rodaram de novo nos três motores e passaram, em 5,8 min. Os outros 162 passaram na primeira rodada e não foram repetidos. A página não mudou entre as duas.
 
 | Casos por motor | O que |
 |---|---|
-| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere quatro estados: aberta, dentro de `parse_line`, fim do programa e todas as seções abertas |
-| 18 | os 54 passos nas seis larguras e em 375x667, 920x700 e 1280x720, e uma ida e volta com movimento |
+| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere cinco estados: aberta, dentro de `parse_line`, fim do programa, parada na lição 01 e todas as seções abertas |
+| 20 | os 54 passos nas seis larguras e em 375x667, 920x700, 1280x720 e 1680x1050, e uma ida e volta com movimento |
 | 10 | Tab com foco à vista, Enter entra e sai, guia de recuo volta à linha que chamou, seções abrem por clique, Enter e endereço, valor cortado inteiro no foco, rodapé que sai e que cresce, fim que leva à lição 01, arquivos citados existem, tudo aberto sem JavaScript |
-| 20 | a prova da conferência: cada um estraga a página de um jeito e exige que o defeito apareça com o nome certo |
+| 21 | a prova da conferência: cada um estraga a página de um jeito e exige que o defeito apareça com o nome certo |
 
 Outras provas:
 
 | O que | Resultado |
 |---|---|
+| Conferência nova contra o estilo de antes | falhou como devia, no Chromium: texto da lição 01 a 1,04:1 em 375 px, foco a 1,00:1, ponto de breakpoint a 2,76:1 e valor esmagado em 1440 e 1920 px. Com o conserto, passou |
 | Primeira dobra em tons de cinza | `docs/evidencias/design/grayscale-fold.jpg`: escuro, claro e invertido, a 360 px. Comparada com as dobras dos outros projetos, não repete título grande com janela embaixo |
 | Fonte mais larga | cópia da página com Verdana no texto, Chromium: 37 casos, 1 falhou. Em 320 px o rodapé crescia no fim e cobria a linha 35. Corrigido, com teste próprio que falha no script de antes; na cópia corrigida, 38 passaram |
 | Código da página igual ao do exercício | os comandos de `case_site_debugger_matches_the_source`, um a um: 24 linhas iguais às de `ex01_orders.rs`, 54 passos e a saída `Total da Ana: 30` |

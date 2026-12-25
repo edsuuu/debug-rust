@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 const sizes = [[320, 568], [375, 812], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 // Janela baixa é onde a linha atual some atrás dos botões ou sai da tela.
 const shortSizes = [[375, 667], [920, 700], [1280, 720]];
+// Em 1680 px a letra cresce: é onde sobra menos espaço para os valores ao lado da linha.
+const tightSize = [1680, 1050];
 const publishedUrl = process.env.SITE_URL;
 const siteUrl = publishedUrl ?? 'http://stepinto.test/site/index.html';
 const pages = [
@@ -16,6 +18,7 @@ const states = [
     { name: 'open', clicks: [] },
     { name: 'inside', clicks: ['continue', 'continue', 'enter', 'next', 'next'] },
     { name: 'end', clicks: Array(7).fill('continue') },
+    { name: 'lesson', clicks: Array(8).fill('continue') },
     { name: 'sections', clicks: [] },
 ];
 const controlSelector = 'a[href], button, summary, video, [tabindex="0"]';
@@ -44,7 +47,8 @@ test.afterEach(() => expect(problems).toEqual([]));
 
 // Roda dentro da página e devolve o que está errado em `scopeSelector`.
 async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduced: boolean, scopeSelector: string, controlSelector: string }) {
-    type Box = { owner: Element, pin: Element | null, left: number, top: number, right: number, bottom: number };
+    type Place = { owner: Element, top: number, bottom: number };
+    type Box = Place & { pin: Element | null, left: number, right: number };
 
     const found = new Set<string>();
     const root = document.documentElement;
@@ -63,12 +67,32 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
     };
 
     const isSkipLink = (node: Element) => node.matches('.skip');
+    // Reticências só valem com o nome da variável inteiro antes delas: menos que isso, a pessoa não sabe o que falta.
+    const isCutValue = (node: Element) => {
+        if (!node.matches('.values[tabindex]:not(:focus) > span') || node.scrollWidth <= node.clientWidth) {
+            return false;
+        }
+
+        const { data } = node.firstChild as Text;
+        const name = document.createRange();
+        name.setStart(node.firstChild!, 0);
+        name.setEnd(node.firstChild!, data.indexOf(':') + 2);
+        const { paddingLeft, paddingRight } = getComputedStyle(node);
+        const nameWidth = name.getBoundingClientRect().width;
+        const smallest = nameWidth * (1 + 1 / name.toString().length) + parseFloat(paddingLeft) + parseFloat(paddingRight);
+
+        if (node.getBoundingClientRect().width < smallest - 1) {
+            found.add(`valor esmagado: ${describe(node)} em ${Math.round(node.getBoundingClientRect().width)} px`);
+        }
+
+        return true;
+    };
     // Tudo que some da vista de propósito está aqui; o resto escondido é defeito.
     const isHiddenOnPurpose = (node: Element) => (isSkipLink(node) && node !== document.activeElement)
         || Boolean(node.closest('.unseen')) // a palavra "breakpoint", que é do leitor de tela
         || Boolean(node.closest('details:not([open]) > :not(summary)')) // seção fechada
         || Boolean(node.closest('.is-closed > .guide, .is-closed > ol > li:not(:first-child)')) // função em que a execução não está
-        || (node.matches('.values[tabindex]:not(:focus) > span') && node.scrollWidth > node.clientWidth) // valor com reticências, que aparece inteiro no foco: tem teste próprio
+        || isCutValue(node) // valor com reticências, que aparece inteiro no foco: tem teste próprio
         || (innerWidth < 640 && Boolean(node.closest('thead'))); // cabeçalho da tabela, que segue para leitor de tela
     const isShown = (node: Element) => {
         if (isHiddenOnPurpose(node)) {
@@ -261,29 +285,61 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
 
         return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
-    // A faixa da linha atual é um ::before, que o fundo do elemento não mostra. Abaixo de 1440 px os valores ficam fora dela.
-    const isOnBand = (node: Element) => innerWidth >= 1440 || !node.closest('.values');
-    const paperOf = (node: Element) => ancestors(node).flatMap((each) => [...(each.matches('.current') && isOnBand(node) ? [getComputedStyle(each, '::before')] : []), getComputedStyle(each)])
+    // A faixa da linha atual é um ::before, que o fundo do elemento não mostra. Ela só cobre a primeira fileira da linha.
+    const bandOf = (line: Element) => {
+        const { top } = line.getBoundingClientRect();
+
+        return { top, bottom: top + parseFloat(getComputedStyle(line, '::before').height) };
+    };
+    const paperOf = (place: Place) => ancestors(place.owner).flatMap((each) => [...(each.matches('.current') && (place.top + place.bottom) / 2 < bandOf(each).bottom ? [getComputedStyle(each, '::before')] : []), getComputedStyle(each)])
         .map(({ backgroundColor }) => backgroundColor).find((color) => color !== 'rgba(0, 0, 0, 0)') ?? 'rgb(255, 255, 255)';
-    const checkContrast = (owner: Element, { color, fontSize, fontWeight }: CSSStyleDeclaration, label: string) => {
-        const pixels = parseFloat(fontSize);
-        const minimum = pixels >= 24 || (pixels >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5;
-        const [high, low] = [luminance(color), luminance(paperOf(owner))].sort((first, second) => second - first);
+    const checkContrast = (place: Place, color: string, minimum: number, label: string) => {
+        const [high, low] = [luminance(color), luminance(paperOf(place))].sort((first, second) => second - first);
         const ratio = (high + 0.05) / (low + 0.05);
 
         if (ratio < minimum) {
-            found.add(`contraste ${ratio.toFixed(2)}, mínimo ${minimum}: ${label}${describe(owner)}`);
+            found.add(`contraste ${ratio.toFixed(2)}, mínimo ${minimum}: ${label}${describe(place.owner)}`);
         }
     };
+    const checkText = (place: Place, { color, fontSize, fontWeight }: CSSStyleDeclaration, label: string) => {
+        const pixels = parseFloat(fontSize);
+        checkContrast(place, color, pixels >= 24 || (pixels >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5, label);
+    };
+    const placeOf = (owner: Element): Place => {
+        const { top, bottom } = owner.getBoundingClientRect();
 
-    new Set(words.map(({ owner }) => owner)).forEach((owner) => checkContrast(owner, getComputedStyle(owner), ''));
+        return { owner, top, bottom };
+    };
+
+    words.forEach((word) => checkText(word, getComputedStyle(word.owner), ''));
+
+    for (const point of scope.querySelectorAll('.breakpoint')) {
+        if (isShown(point)) {
+            checkContrast(placeOf(point), getComputedStyle(point, '::before').backgroundColor, 3, 'ponto de ');
+        }
+    }
+
+    const focused = document.activeElement!;
+    const focusedLine = focused.closest('.current');
+
+    if (focusedLine && focused.matches(':focus-visible')) {
+        const { outlineColor, outlineOffset, outlineWidth } = getComputedStyle(focused);
+        const place = placeOf(focused);
+        const band = bandOf(focusedLine);
+        const spread = parseFloat(outlineOffset) + parseFloat(outlineWidth);
+        checkContrast(place, outlineColor, 3, 'foco de ');
+
+        if (place.top - spread < band.top - 0.5 || place.bottom + spread > band.bottom + 0.5) {
+            found.add(`foco sai da faixa: ${describe(focused)}`);
+        }
+    }
 
     // Os rótulos LLDB, GDB e VS Code da cola no celular são ::before.
     for (const cell of scope.querySelectorAll('[data-label]')) {
         const label = getComputedStyle(cell, '::before');
 
         if (!['none', 'normal'].includes(label.content)) {
-            checkContrast(cell, label, 'rótulo de ');
+            checkText(placeOf(cell), label, 'rótulo de ');
         }
     }
 
@@ -363,7 +419,7 @@ for (const { name, url } of pages) {
     }
 }
 
-for (const size of [...sizes, ...shortSizes]) {
+for (const size of [...sizes, ...shortSizes, tightSize]) {
     test(`os 54 passos em ${size.join('x')}: linha atual à vista e nada cortado no programa`, async ({ page }) => {
         await open(page, siteUrl, size, 'dark', 'reduce');
         const found = [];
@@ -571,6 +627,13 @@ for (const [problem, style] of damages) {
         expect((await check(page, true)).filter((each) => each.startsWith(problem))).not.toEqual([]);
     });
 }
+
+test('a conferência acusa valor esmagado', async ({ page }) => {
+    await open(page, siteUrl, [1440, 900], 'dark', 'reduce');
+    await page.addStyleTag({ content: '.values > :last-child { min-width: 0 !important; max-width: 3px !important }' });
+    await page.evaluate(press, 'next');
+    expect((await check(page, true, '#program')).filter((each) => each.startsWith('valor esmagado: span "totals'))).not.toEqual([]);
+});
 
 for (const [name, style, problem] of [
     ['linha atual atrás dos botões', 'html { scroll-padding-block: 0 !important }', /^linha \d+ fora da vista/],

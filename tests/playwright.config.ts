@@ -2,13 +2,14 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
-// No macOS o Firefox não abre se não puder criar a pasta dele em ~/Library: aqui ele usa esta.
+// No macOS o Firefox não abre se não puder criar a pasta dele em ~/Library: aqui ele usa esta, apagada no fim da rodada.
 const firefoxHome = join(import.meta.dirname, '.firefox');
 mkdirSync(firefoxHome, { recursive: true });
 
 export default defineConfig({
     testMatch: 'page.spec.ts',
     outputDir: 'results',
+    globalTeardown: './clean-firefox-home.ts',
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
     workers: 2,

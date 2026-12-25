@@ -66,6 +66,8 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-24 | O teste da página passou para o Playwright, em `tests/`, e substituiu `tests/pagina_test.mjs`: o que ele cobrava (linha atual à vista e contraste) está em `tests/page.spec.ts`, agora nos três motores. `@playwright/test` fica fixo em 1.66.1 e é a única dependência. A página só é publicada se ele passar. |
 | 2026-12-24 | A página não é servida por HTTP no teste: o Playwright responde com os arquivos do disco, sem porta e sem rede. |
 | 2026-12-24 | Exceções escritas no teste: link no meio de frase pode ter menos de 24 px de altura (é a exceção "inline" da WCAG 2.5.8); código e endereço podem quebrar em qualquer letra; a barra de botões passa por cima do código ao rolar, então cada texto precisa ficar descoberto em alguma altura da rolagem, não em todas. |
+| 2026-12-24 | Tudo que está escondido na página reprova o teste, salvo a lista `isHiddenOnPurpose`: o atalho sem foco, `parse_line` fechada, a `main` dentro de `parse_line` até 900 px e, até 640 px, o nome do comando no botão e o cabeçalho da tabela. Uma lista do que deve aparecer foi rejeitada: seção nova ficaria de fora sem ninguém notar. |
+| 2026-12-24 | `tests/.firefox` é apagada no fim de cada rodada. O macOS cria pastas nela com a regra `deny delete`, e o `rm -rf` do clone falhava. |
 | 2026-12-24 | `scripts/midia.mjs`, `scripts/passos.py` e os nomes em português de `site/` ficaram como estavam. A regra nova do programa (código em inglês, sem Node nem Python fora do Playwright) pede trocá-los, mas é outra tarefa. |
 
 ## Revisão do plano (2026-12-22)

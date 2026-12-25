@@ -48,7 +48,7 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
     const found = new Set<string>();
     const root = document.documentElement;
     const scope = document.querySelector(scopeSelector)!;
-    const describe = (node: Element) => `${node.tagName.toLowerCase()} "${(node.getAttribute('aria-label') ?? node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
+    const describe = (node: Element) => `${node.tagName.toLowerCase()} "${(node.getAttribute('aria-label') ?? node.getAttribute('alt') ?? node.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
     const paint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
     const ancestors = (node: Element) => {
@@ -59,6 +59,26 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         }
 
         return list;
+    };
+
+    const isSkipLink = (node: Element) => node.matches('.pula');
+    // Tudo que some da vista de propósito está aqui; o resto escondido é defeito.
+    const isHiddenOnPurpose = (node: Element) => (isSkipLink(node) && node !== document.activeElement)
+        || Boolean(node.closest('.linhas > :not(.chamada) + .dentro')) // parse_line, enquanto a execução não entra nela
+        || (innerWidth <= 900 && Boolean(node.closest('.linhas:has(> .chamada) > li:nth-last-child(-n+6)'))) // a main, enquanto a execução está em parse_line
+        || (innerWidth <= 640 && Boolean(node.closest('.controles code, .empilha thead'))); // nome do comando no botão; cabeçalho, que segue para leitor de tela
+    const isShown = (node: Element) => {
+        if (isHiddenOnPurpose(node)) {
+            return false;
+        }
+
+        const isVisible = node.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+
+        if (!isVisible) {
+            found.add(`escondido: ${describe(node)}`);
+        }
+
+        return isVisible;
     };
 
     await paint();
@@ -77,6 +97,8 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         if (!image.naturalWidth) {
             found.add(`imagem quebrada: ${image.src}`);
         }
+
+        isShown(image);
     }
 
     await document.fonts.ready;
@@ -92,13 +114,6 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
         found.add(`rolagem lateral: ${root.scrollWidth} em ${root.clientWidth} px`);
     }
 
-    // Ficam fora da vista de propósito: o atalho, até ter foco, e o cabeçalho da tabela no celular, que segue para leitor de tela.
-    const isSkipLink = (node: Element) => node.matches('.pula');
-    const isShown = (node: Element) => {
-        const isHiddenHead = node.closest('thead') && getComputedStyle(node.closest('thead')!).position === 'absolute';
-
-        return node.checkVisibility({ visibilityProperty: true }) && !isHiddenHead && !(isSkipLink(node) && node !== document.activeElement);
-    };
     // A barra de botões gruda na tela e passa por cima do código: quem está nela anda junto com ela.
     const pinOf = (node: Element) => ancestors(node).find((each) => getComputedStyle(each).position === 'sticky') ?? null;
 
@@ -122,6 +137,10 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
             range.setStart(text, index);
             range.setEnd(text, index + word.length);
             const parts = [...range.getClientRects()].filter(({ width, height }) => width >= 1 && height >= 1);
+
+            if (!parts.length) {
+                found.add(`escondido: ${describe(owner)}`);
+            }
 
             // Código e endereço podem quebrar em qualquer letra; palavra comum, não.
             if (/^[\p{L}\p{N}]{2,20}[.,:;?!]?$/u.test(word) && new Set(parts.map(({ top }) => Math.round(top))).size > 1) {
@@ -285,12 +304,16 @@ async function press(button: string | null) {
     }
 
     const { left, top, bottom } = line.getBoundingClientRect();
-    const { top: controls } = document.getElementById('proxima')!.getBoundingClientRect();
+    const lost = [...document.querySelectorAll('.controles button')].filter((each) => {
+        const box = each.getBoundingClientRect();
+
+        return !each.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2));
+    });
     const isVisible = [top + 1, bottom - 1].every((y) => line.contains(document.elementFromPoint(left + 5, y)));
 
     return [
-        ...(isVisible ? [] : [`linha ${line.dataset.linha} fora da vista, de ${Math.round(top)} a ${Math.round(bottom)}, botões em ${Math.round(controls)}`]),
-        ...(controls >= 0 && controls < innerHeight ? [] : [`botões fora da tela na linha ${line.dataset.linha}`]),
+        ...(isVisible ? [] : [`linha ${line.dataset.linha} fora da vista, de ${Math.round(top)} a ${Math.round(bottom)}`]),
+        ...lost.map(({ id }) => `botão ${id} fora da vista na linha ${line.dataset.linha}`),
     ];
 }
 
@@ -356,7 +379,7 @@ test('Tab chega a todo controle, com o foco à vista', async ({ page, browserNam
     await expect(page.locator('.pula')).toBeFocused();
     expect(await check(page, true)).toEqual([]);
 
-    const total = await page.locator(controlSelector).filter({ visible: true }).count();
+    const total = await page.locator(controlSelector).count();
     const seen = new Set<number>();
 
     for (let presses = 0; presses < 80 && seen.size < total; presses++) {
@@ -424,6 +447,11 @@ const damages = [
     ['contraste', '#licoes > p { color: #8a8a8a }'],
     ['contraste 1.00, mínimo 4.5: rótulo', 'td::before { color: #f6f7f8 !important }'],
     ['movimento', 'h1 { animation: mudou 9s !important }'],
+    ['escondido: a "Lições"', '.topo nav { display: none }'],
+    ['escondido: button "Voltar"', '.controles #voltar { display: none }'],
+    ['escondido: h2 "Cola', '#cola { opacity: 0 }'],
+    ['escondido: img "GDB parado', '.galeria img { visibility: hidden }'],
+    ['escondido: a "Vídeo"', '.topo nav { font-size: 0; transform: scale(0) }'],
     ['imagem quebrada', ''],
 ];
 
@@ -441,14 +469,19 @@ for (const [problem, style] of damages) {
     });
 }
 
-test('a conferência acusa linha atual atrás dos botões', async ({ page }) => {
-    await open(page, siteUrl, [375, 667], 'dark', 'reduce');
-    await page.addStyleTag({ content: '.linhas [data-linha] { scroll-margin-block: 0 !important }' });
-    const found = [];
+for (const [name, style, problem] of [
+    ['linha atual atrás dos botões', '.linhas [data-linha] { scroll-margin-block: 0 !important }', /^linha \d+ fora da vista/],
+    ['botão que some ao andar', '.controles #voltar { display: none }', /^botão voltar fora da vista/],
+] as const) {
+    test(`a conferência acusa ${name}`, async ({ page }) => {
+        await open(page, siteUrl, [375, 667], 'dark', 'reduce');
+        await page.addStyleTag({ content: style });
+        const found = [];
 
-    for (const button of ['entrar', ...Array(6).fill('proxima')]) {
-        found.push(...await page.evaluate(press, button));
-    }
+        for (const button of ['entrar', ...Array(6).fill('proxima')]) {
+            found.push(...await page.evaluate(press, button));
+        }
 
-    expect(found).not.toEqual([]);
-});
+        expect(found.filter((each) => problem.test(each))).not.toEqual([]);
+    });
+}

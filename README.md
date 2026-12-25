@@ -8,9 +8,15 @@ Tutorial para achar bug em Rust com debugger, sem espalhar `println!`. São cinc
 
 > As sessões das lições 01 a 05 rodaram no LLDB (macOS) e no GDB (Linux) e mostram a saída real. A lição do VS Code ainda não foi executada: traz os passos, sem print. Veja [Limites conhecidos](#limites-conhecidos).
 
-[![GDB parado na linha 33: a Ana aparece duas vezes no mapa](site/img/01-totals.png)](https://edsuuu.github.io/stepinto/)
+[![Página do stepinto parada na linha 15, dentro de parse_line, com os valores ao lado da linha](docs/evidencias/design/dark-1440-inside.jpg)](https://edsuuu.github.io/stepinto/)
 
-Na [página do projeto](https://edsuuu.github.io/stepinto/) dá para avançar o primeiro exercício linha a linha, sem instalar nada.
+Na [página do projeto](https://edsuuu.github.io/stepinto/) dá para avançar o primeiro exercício linha a linha, sem instalar nada. Cada função chamada abre um degrau adentro. No celular, os valores descem para baixo da linha:
+
+<img src="docs/evidencias/design/dark-375-inside.jpg" width="300" alt="A mesma parada em 375 px, com os quatro botões no rodapé">
+
+Esta é a sessão de verdade, no GDB:
+
+![GDB parado na linha 33: a Ana aparece duas vezes no mapa](site/img/01-totals.png)
 
 ## Como começar
 
@@ -62,7 +68,7 @@ No Mac, `scripts/vm-linux.sh` sobe uma VM Ubuntu 26.04 no QEMU para rodar o GDB.
 ./scripts/vm-linux.sh para
 ```
 
-A imagem tem 886 MB. O teste do script é `bash tests/vm_linux_test.sh`. O depurador da página usa valores gravados nessa VM por `scripts/passos.py`; o cabeçalho dele diz como gravar de novo. Com a VM no ar, `node scripts/midia.mjs` regrava os prints e o vídeo; precisa do Chrome e do ffmpeg.
+A imagem tem 886 MB. O teste do script é `bash tests/vm_linux_test.sh`. A página usa valores gravados nessa VM por `scripts/passos.py`; o cabeçalho dele diz como gravar de novo. Com a VM no ar, `node scripts/midia.mjs` regrava os prints e o vídeo; precisa do Chrome e do ffmpeg.
 
 ## Limites conhecidos
 

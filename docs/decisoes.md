@@ -54,7 +54,7 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-23 | Lição 01, GDB: dois `next` na linha 33, porque o primeiro para nela de novo e `ana` ainda não existe. |
 | 2026-12-23 | Lição 02, LLDB: breakpoint novo para a segunda condição. No LLDB 21.1.8 trocar a condição de um breakpoint que já parou não teve efeito. |
 | 2026-12-23 | O depurador da página usa valores gravados no GDB, não simulados. `scripts/passos.py` pula as paradas de limpeza (a volta à 24 depois da 25), que não executam código novo. O depurador mostra a chave `"Ana "`, que é a pista da lição 01; a página já mostrava o conserto no vídeo. |
-| 2026-12-23 | Fonte do título: Martian Mono variável, do pacote npm `@fontsource-variable/martian-mono` 5.3.1, copiada para `site/fontes/` com a licença OFL. |
+| 2026-12-23 | Fonte do título: Martian Mono variável, do pacote npm `@fontsource-variable/martian-mono` 5.3.1, copiada para `site/fonts/` com a licença OFL. |
 | 2026-12-23 | `design-system.html` e as referências foram para `docs/design/`, porque o Pages publica `site/` inteiro. |
 | 2026-12-23 | Lição 02, GDB: `watch -l balance`, não `watch balance`. Em x86_64 o GDB 15 e o 17 descartam o watchpoint de variável local gravada depois do epílogo no código compilado. `set can-use-hw-watchpoints 0` foi rejeitado: resolve em x86_64 e quebra em ARM64. A prova está em `docs/validacao.md`. |
 | 2026-12-23 | Lição 05, LLDB: o roteiro pede só o `tx_count`, pelo ponteiro do `Arc`. `v rx.chan.inner` funciona, mas antes imprime cerca de 4 mil linhas de `RecursionError` do formatador do Rust. |
@@ -66,9 +66,17 @@ Uma linha por decisão tomada sem parar para pedir aprovação. O motivo e a alt
 | 2026-12-24 | O teste da página passou para o Playwright, em `tests/`, e substituiu `tests/pagina_test.mjs`: o que ele cobrava (linha atual à vista e contraste) está em `tests/page.spec.ts`, agora nos três motores. `@playwright/test` fica fixo em 1.66.1 e é a única dependência. A página só é publicada se ele passar. |
 | 2026-12-24 | A página não é servida por HTTP no teste: o Playwright responde com os arquivos do disco, sem porta e sem rede. |
 | 2026-12-24 | Exceções escritas no teste: link no meio de frase pode ter menos de 24 px de altura (é a exceção "inline" da WCAG 2.5.8); código e endereço podem quebrar em qualquer letra; a barra de botões passa por cima do código ao rolar, então cada texto precisa ficar descoberto em alguma altura da rolagem, não em todas. |
-| 2026-12-24 | Tudo que está escondido na página reprova o teste, salvo a lista `isHiddenOnPurpose`: o atalho sem foco, `parse_line` fechada, a `main` dentro de `parse_line` até 900 px e, até 640 px, o nome do comando no botão e o cabeçalho da tabela. Uma lista do que deve aparecer foi rejeitada: seção nova ficaria de fora sem ninguém notar. |
+| 2026-12-24 | Tudo que está escondido na página reprova o teste, salvo a lista `isHiddenOnPurpose`: o atalho sem foco, a palavra só para leitor de tela, a função ou a seção fechada, o valor com reticências e, até 639 px, o cabeçalho da tabela. Uma lista do que deve aparecer foi rejeitada: seção nova ficaria de fora sem ninguém notar. |
 | 2026-12-24 | `tests/.firefox` é apagada no fim de cada rodada. O macOS cria pastas nela com a regra `deny delete`, e o `rm -rf` do clone falhava. |
-| 2026-12-24 | `scripts/midia.mjs`, `scripts/passos.py` e os nomes em português de `site/` ficaram como estavam. A regra nova do programa (código em inglês, sem Node nem Python fora do Playwright) pede trocá-los, mas é outra tarefa. |
+| 2026-12-24 | Página refeita do zero: um arquivo em tela inteira, com degraus de recuo no lugar do título grande com o depurador numa caixa. O dono reclamou de projetos com o mesmo desenho, e esta página era um deles. Trocar só a paleta foi rejeitado. |
+| 2026-12-24 | O `main` da página chama `ex01_orders()`, e o `main` do exercício abre dentro dele com a numeração do arquivo, de 10 a 35. Misturar as chamadas das seções no `main` do exercício foi rejeitado: a linha 35 iria para o fim da página e a numeração deixaria de ser a que o GDB mostra. |
+| 2026-12-24 | As seções começam fechadas numa linha, com `<details>`, para o arquivo inteiro caber na primeira tela. Sem JavaScript começam abertas. Endereço com `#licoes`, `#gravado`, `#cola` ou `#comecar` abre a seção. |
+| 2026-12-24 | A guia de recuo é um link para a linha que chamou, e não executa nada. Fazer dela um `finish` foi rejeitado: com o breakpoint na 23, o GDB pararia de novo no laço em vez de voltar para `main`. |
+| 2026-12-24 | Saiu o botão "Voltar" um passo: são quatro botões, os quatro comandos do debugger. Quem passou do ponto usa "Recomeçar", no fim. O botão amarelo passou a ser o próximo passo sugerido, e não sempre o mesmo. |
+| 2026-12-24 | De 1680 px em diante o código sobe de 15 para 18 px, porque em 1920 px ele ocupava só um terço da tela. Até 767 px ele cai para 13 px. |
+| 2026-12-24 | Os valores ficam ao lado da linha a partir de 1440 px, e não de 1280: em 1280 px sobravam 60 px depois da linha 15 e o valor antigo sumia. Quando falta espaço, encolhe primeiro a variável ainda sem valor, e a que mudou por último. |
+| 2026-12-24 | Os arquivos de `site/` e as chaves de `steps.js` passaram para inglês. Os endereços das seções ficaram, para não quebrar link antigo. `scripts/midia.mjs` ganhou o estilo da tela que grava, que antes vinha da página: refazer a página mudava os prints. |
+| 2026-12-24 | `scripts/midia.mjs` e `scripts/passos.py` continuam em Node e Python e com nome em português. A regra do programa pede trocar, mas é outra tarefa. |
 
 ## Revisão do plano (2026-12-22)
 

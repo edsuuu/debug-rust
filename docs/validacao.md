@@ -25,6 +25,30 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | 15 | README lista o que não foi testado | passou | leitura do `README.md` | seção "Limites conhecidos" preenchida | 2026-12-23 |
 | 16 | a 02 não entrega a resposta | passou | `bash tests/confere_test.sh`; `./confere.sh tudo 02` no Linux | nenhum comando tem 317 nem 316, e o caminho da lição chegou ao movimento no GDB e no LLDB do Ubuntu | 2026-12-23 |
 
+## Página refeita (2026-12-24)
+
+`npx playwright test --workers=1`, em `tests/`, com `@playwright/test` 1.66.1 no macOS 27.2: 288 casos passaram e nenhum falhou, 96 em cada motor (Chromium, Firefox e WebKit), em 12,3 min.
+
+| Casos por motor | O que |
+|---|---|
+| 48 | a página e o design system em 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento reduzido. Cada caso confere quatro estados: aberta, dentro de `parse_line`, fim do programa e todas as seções abertas |
+| 18 | os 54 passos nas seis larguras e em 375x667, 920x700 e 1280x720, e uma ida e volta com movimento |
+| 10 | Tab com foco à vista, Enter entra e sai, guia de recuo volta à linha que chamou, seções abrem por clique, Enter e endereço, valor cortado inteiro no foco, rodapé que sai e que cresce, fim que leva à lição 01, arquivos citados existem, tudo aberto sem JavaScript |
+| 20 | a prova da conferência: cada um estraga a página de um jeito e exige que o defeito apareça com o nome certo |
+
+Outras provas:
+
+| O que | Resultado |
+|---|---|
+| Primeira dobra em tons de cinza | `docs/evidencias/design/grayscale-fold.jpg`: escuro, claro e invertido, a 360 px. Comparada com as dobras dos outros projetos, não repete título grande com janela embaixo |
+| Fonte mais larga | cópia da página com Verdana no texto, Chromium: 37 casos, 1 falhou. Em 320 px o rodapé crescia no fim e cobria a linha 35. Corrigido, com teste próprio que falha no script de antes; na cópia corrigida, 38 passaram |
+| Código da página igual ao do exercício | os comandos de `case_site_debugger_matches_the_source`, um a um: 24 linhas iguais às de `ex01_orders.rs`, 54 passos e a saída `Total da Ana: 30` |
+| Tela do gravador | a página de `scripts/midia.mjs` desenhada com o estilo novo: arquivo, linha parada e terminal aparecem |
+
+As telas de 320, 375, 768, 1440 e 1920 px foram olhadas na página, nos dois temas, e estão em `docs/evidencias/design/`.
+
+Não testado: `tests/confere_test.sh` inteiro, que compila os exercícios; `scripts/passos.py` e `scripts/midia.mjs` depois da troca de nomes, que precisam da VM; o job `page` no Linux, que depende do push; Safari, celular de verdade e leitor de tela.
+
 ## Troca de nome e página nova (2026-12-23)
 
 | O que | Comando | Obtido |
@@ -39,7 +63,7 @@ Resumo em 2026-12-23, conferido de novo na [validação do produto pronto](#vali
 | Página | Chrome sem janela, `file://`, 375, 768 e 1440 px, claro e escuro | sem rolagem lateral, console vazio, 0 animações com movimento reduzido, primeira parada legível sem JavaScript |
 | Teclado | Tab pela página inteira e Enter em `step` e `finish` | todo elemento da página com contorno; entra na linha 11 e volta para a 24. O foco dentro do vídeo é o do navegador |
 
-As telas estão em `docs/evidencias/design/`; as que terminam em `-dentro` mostram o depurador parado em `parse_line`. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
+As telas daquela página foram trocadas pelas da página refeita. O CI com o nome novo ainda não rodou: depende do push. A numeração das linhas e a saída dos debuggers nas lições não mudaram com o nome, e o `tudo` acima confere as duas.
 
 ### Revisão da página no celular (2026-12-23)
 
@@ -90,7 +114,7 @@ Defeitos achados e corrigidos. A página de antes, no commit `f799f9b`, foi test
 - pelo teste: `println!` partido ao meio no design system, em 320 e 375 px;
 - só pelo olho, em 320 px: título em três linhas, `or_insert` partido no código e botões com o texto colado na borda.
 
-As telas de 320, 375, 768 e 1440 px foram olhadas nos dois temas, na página e no design system. As de `docs/evidencias/design/` foram refeitas, agora também em 320 px. Os prints e o vídeo publicados não usam o que mudou e não foram regravados.
+As telas de 320, 375, 768 e 1440 px foram olhadas nos dois temas, na página e no design system. Os prints e o vídeo publicados não usam o que mudou e não foram regravados.
 
 O CI ganhou o job `page`, no Ubuntu, e a página só é publicada se ele passar.
 

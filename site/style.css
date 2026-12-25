@@ -48,6 +48,7 @@ a { color: inherit; text-decoration: underline 1px var(--muted); text-underline-
 a:hover { text-decoration: underline 2px var(--accent); }
 :focus-visible, [tabindex="-1"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 .line:is(:focus, :focus-visible) { outline-offset: -2px; }
+.current:focus, .current :focus-visible { outline: 2px solid var(--on-current); outline-offset: -2px; }
 .whole { white-space: nowrap; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -89,19 +90,20 @@ h1 .number { justify-self: end; width: 20px; height: 20px; padding: 0; margin: 2
 .frame.is-closed code::after { content: " … }"; }
 
 /* A linha amarela ignora o recuo e encosta nas duas bordas da janela. */
-.line.current { color: var(--on-current); }
+.line.current { --breakpoint: #c4262b; color: var(--on-current); }
 .current::before { content: ""; align-self: stretch; grid-area: 1 / 1 / 2 / -1; margin-inline: -100vmax; background: var(--current); border-block: 2px solid var(--current-edge); }
 .current .number { color: inherit; font-weight: 700; }
 .is-done { color: var(--muted); }
 .breakpoint { position: relative; }
 .breakpoint::before { content: ""; position: absolute; left: 0; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--breakpoint); }
 
-.values { display: flex; gap: 0 2ch; margin-left: 4ch; font: var(--code-size)/var(--row) var(--code); font-stretch: 75%; }
-/* Quando falta espaço, cede primeiro a variável ainda sem valor, depois as antigas e só então a que mudou. */
-.values > span { flex: 100 1 0; max-width: max-content; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
-.values > :last-child:not(.is-new) { flex-grow: 1; }
-.values > .is-new { flex: 0 1 auto; max-width: 100%; padding-inline: 1ch; background: var(--on-current); color: var(--current); font-weight: 700; }
-.values:focus { flex-wrap: wrap; outline: 2px solid var(--on-current); outline-offset: -2px; }
+.values { display: flex; gap: 0 2ch; margin-left: 3ch; padding-left: 1ch; font: var(--code-size)/var(--row) var(--code); font-stretch: 75%; }
+/* Quando falta espaço, cede primeiro a variável que a linha não usa, depois as que ela usa e só então a que mudou.
+   Nenhuma fica menor que o nome dela mais as reticências (--name, em letras). */
+.values > span { flex: 1 1 0; min-width: calc(var(--name, 0) * 1ch); max-width: max-content; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+.values > .is-used { flex-grow: 100; }
+.values > .is-new { flex: 0 1 auto; min-width: calc((var(--name, 0) + 2) * 1ch); max-width: 100%; padding-inline: 1ch; background: var(--on-current); color: var(--current); font-weight: 700; }
+.values:focus { flex-wrap: wrap; }
 .values:focus > span { flex: 0 1 auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .dock { position: fixed; inset: auto 0 0; z-index: 3; padding: 8px 24px 12px calc(var(--edge) + var(--gutter)); background: var(--background); border-top: 1px solid var(--rule); transition: translate var(--open), visibility 160ms; }
@@ -139,6 +141,8 @@ details .frame > .line, #about-video > .line { grid-template-columns: 0 minmax(0
 .lessons h3 a { display: inline-block; min-width: var(--target); }
 .lessons samp { color: var(--muted); }
 .lessons .current samp { color: inherit; }
+.lessons .current a { padding-inline: 8px; margin-inline: -8px; }
+.lessons .current a:focus-visible { outline-offset: -3px; text-decoration: none; }
 .lessons li > .prose, .lessons .shot { margin-left: var(--gutter); }
 .shot { display: block; }
 .shot img, video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -170,9 +174,9 @@ footer.line { padding: 0 24px 32px var(--edge); }
 }
 
 @media (max-width: 1439px) {
-  .line > .values { grid-area: 2 / 2 / auto / -1; flex-wrap: wrap; margin-left: calc(var(--indent, 0) * var(--indent-width)); color: var(--text); }
-  .values > span, .values > :last-child:not(.is-new) { flex: 0 1 auto; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .values > .is-new { background: none; color: var(--accent); padding: 0; }
+  .line > .values { grid-area: 2 / 2 / auto / -1; flex-wrap: wrap; margin-left: calc(var(--indent, 0) * var(--indent-width)); padding: 0; color: var(--text); }
+  .values > span { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .values > .is-new { min-width: 0; background: none; color: var(--accent); padding: 0; }
 }
 
 @media (max-width: 1279px) {
@@ -215,7 +219,7 @@ footer.line { padding: 0 24px 32px var(--edge); }
   .lessons .number { padding: 0; text-align: left; }
   .lessons h3 { min-width: 0; }
   .lessons h3 a { min-height: var(--target); padding-block: 12px; }
-  .lessons .line > samp { grid-area: 2 / 2; }
+  .lessons .line > samp { grid-area: 2 / 2; color: var(--muted); }
 }
 
 @media (max-width: 639px) {

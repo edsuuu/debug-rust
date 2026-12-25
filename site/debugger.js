@@ -55,7 +55,8 @@ function markDone() {
 function showValues(line) {
   const { stack: [{ function: name }], variables } = STEPS[current];
   const before = STEPS.slice(0, current).findLast(({ stack }) => stack[0].function === name)?.variables ?? {};
-  const declared = line.querySelector('code').textContent.match(/^let (?:mut )?(\w+)/)?.[1];
+  const code = line.querySelector('code').textContent;
+  const declared = code.match(/^let (?:mut )?(\w+)/)?.[1];
   const values = document.createElement('span');
   values.className = 'values';
   const isNew = ([variable, value]) => current > 0 && value !== before[variable];
@@ -66,7 +67,9 @@ function showValues(line) {
     const item = document.createElement('span');
     // O espaço de "Ana " é a pista do exercício: não pode virar quebra de linha.
     item.textContent = `${variable}: ${value.replace(/"[^"]*"/g, (text) => text.replaceAll(' ', '\u00a0'))}`;
+    item.style.setProperty('--name', variable.length + 3); // o nome, ": " e as reticências
     item.classList.toggle('is-new', index < known.filter(isNew).length);
+    item.classList.toggle('is-used', variable !== declared && new RegExp(`\\b${variable}\\b`).test(code));
     values.append(item);
   });
   if (values.childElementCount) line.append(values);

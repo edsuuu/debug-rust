@@ -136,6 +136,9 @@ async function inspect({ isReduced, scopeSelector, controlSelector }: { isReduce
 
     scrollTo({ top: 0, behavior: 'instant' });
     await paint();
+    // Quem desceu até a lição deixou a barra de botões recolhida: ela volta com a rolagem, em 160 ms.
+    document.getAnimations().forEach((animation) => animation.finish());
+    await paint();
 
     if (root.scrollWidth > root.clientWidth) {
         found.add(`rolagem lateral: ${root.scrollWidth} em ${root.clientWidth} px`);
